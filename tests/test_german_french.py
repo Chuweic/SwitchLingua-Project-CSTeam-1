@@ -66,4 +66,5 @@ def test_german_french_switch_and_duration_labels():
         -100,
     ]
 
-    assert result["duration_labels"][4] == 1
+    # "bonjour merci" is 2 words (4 sub-words): duration counts words -> short.
+    assert result["duration_labels"][4] == 0

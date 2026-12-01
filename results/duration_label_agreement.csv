@@ -1,0 +1,16 @@
+language_pair,events,old_disagreements,new_disagreements,xlmr_label_changed
+Arabic-English,343,41,0,55
+Cantonese-English,414,52,0,132
+Chinese-English,420,31,0,70
+French-English,814,39,0,104
+German-English,898,66,0,122
+Hindi-English,266,50,0,33
+Italian-English,1057,62,0,132
+Japanese-English,416,35,0,35
+Korean-English,426,32,0,88
+Malay-English,894,90,0,98
+Philippines-English,1262,126,0,168
+Russian-English,403,43,0,65
+Spanish-English,790,49,0,81
+Vietnamese-English,836,54,0,71
+OVERALL,9239,770,0,1254

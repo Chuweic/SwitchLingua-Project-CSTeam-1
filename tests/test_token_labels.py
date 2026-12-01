@@ -87,6 +87,37 @@ def test_duration_uses_upcoming_burst_length_and_bins_boundaries():
     assert seven_tokens["duration_labels"] == [IGNORE_INDEX, 2] + [NON_SWITCH_DURATION] * 6 + [IGNORE_INDEX, IGNORE_INDEX]
 
 
+def test_duration_counts_words_not_subwords():
+    # "مرحبا" and "صديقي" are each split into two sub-words by FakeTokenizer:
+    # the Arabic burst is 2 words (short) even though it spans 4 sub-words.
+    result = encode_and_label_impl(
+        FakeTokenizer(), ["hi", "مرحبا", "صديقي", "ok"], ["en", "ar", "ar", "en"]
+    )
+    assert result["duration_unit"] == "word"
+    assert result["subword_language_ids"] == [None, "en", "ar", "ar", "ar", "ar", "en", None]
+    first_switch = result["switch_labels"].index(1)
+    assert first_switch == 1
+    assert result["duration_labels"][first_switch] == 0
+
+
+def test_truncation_does_not_shorten_duration_burst():
+    words = ["hi"] + [f"b{index}" for index in range(7)]
+    lids = ["en"] + ["ar"] * 7
+    full = encode_and_label_impl(FakeTokenizer(), words, lids)
+    # Keeps [CLS], hi, b0, b1, b2: only 3 of the 7 Arabic words survive the cut.
+    truncated = encode_and_label_impl(FakeTokenizer(), words, lids, padding="max_length", max_length=5)
+    assert truncated["word_ids"] == [None, 0, 1, 2, 3]
+    assert full["duration_labels"][1] == 2
+    assert truncated["duration_labels"][1] == 2
+
+
+def test_word_burst_lengths_skip_neutral_and_stop_at_other_language():
+    lengths = switchlingua_labels.word_burst_lengths(
+        ["en", "ar", NEUTRAL_LID, "ar", "en", "en"]
+    )
+    assert lengths == [1, 2, 0, 1, 2, 1]
+
+
 def test_special_padding_and_last_position_are_ignored():
     result = encode_and_label_impl(
         FakeTokenizer(), ["hi"], ["en"], padding="max_length", max_length=5

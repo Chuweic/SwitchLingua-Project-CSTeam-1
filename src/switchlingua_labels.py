@@ -7,6 +7,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 IGNORE_INDEX = -100
 NON_SWITCH_DURATION = -1
 NEUTRAL_LID = "neutral"
+# Duration classes count consecutive lexical *words* in the upcoming burst, so
+# XLM-R and mBERT get identical duration targets for the same text. (Before
+# this change they counted backbone-specific sub-words.)
+DURATION_UNIT = "word"
 DEFAULT_TOKENIZER = "xlm-roberta-base"
 PUNCTUATION_MODES = ("keep", "drop", "neutral")
 SELECTED_LANGUAGE_PAIRS = (
@@ -101,8 +105,31 @@ def _get_word_ids(encoding: Any) -> List[Optional[int]]:
     return list(word_ids_method())
 
 
+def word_burst_lengths(word_language_ids: Sequence[str]) -> List[int]:
+    """For each word, the number of lexical words in the burst it starts.
+
+    Counts consecutive words with the same language ID from that word onward,
+    skipping neutral words and stopping at the next different lexical language.
+    Neutral words themselves get 0.  Computed on the full word sequence, so a
+    tokenizer's truncation cannot shorten a burst.
+    """
+
+    lengths = [0] * len(word_language_ids)
+    for start, language in enumerate(word_language_ids):
+        if language == NEUTRAL_LID:
+            continue
+        for following in word_language_ids[start:]:
+            if following == NEUTRAL_LID:
+                continue
+            if following != language:
+                break
+            lengths[start] += 1
+    return lengths
+
+
 def build_predictive_labels(
     language_ids: Sequence[str],
+    burst_lengths: Optional[Sequence[int]] = None,
 ) -> Tuple[List[int], List[int]]:
     """Build switch and duration targets for an aligned language sequence.
 
@@ -111,10 +138,16 @@ def build_predictive_labels(
     a target: that target compares the closest lexical languages on both
     sides.  Leading/trailing neutral spans and positions immediately before a
     neutral token are ignored.
+
+    ``burst_lengths`` optionally gives, per position, the length of the burst
+    starting there (``encode_and_label`` passes word counts).  Without it the
+    burst is counted in positions of ``language_ids`` itself.
     """
 
     if any(not isinstance(language_id, str) or not language_id.strip() for language_id in language_ids):
         raise ValueError("language_ids must contain non-empty strings")
+    if burst_lengths is not None and len(burst_lengths) != len(language_ids):
+        raise ValueError("burst_lengths must have the same length as language_ids")
 
     switch_labels = [IGNORE_INDEX] * len(language_ids)
     duration_labels = [IGNORE_INDEX] * len(language_ids)
@@ -157,7 +190,10 @@ def build_predictive_labels(
             duration_labels[index] = NON_SWITCH_DURATION
             continue
 
-        burst_length = lexical_burst_length(index + 1, next_language)
+        if burst_lengths is not None:
+            burst_length = burst_lengths[index + 1]
+        else:
+            burst_length = lexical_burst_length(index + 1, next_language)
         duration_labels[index] = _duration_class(burst_length)
 
     return switch_labels, duration_labels
@@ -175,7 +211,8 @@ def encode_and_label(
 
     ``word_language_ids`` supplies the language annotation for each input word;
     the tokenizer only supplies the word-to-sub-word alignment.  Duration is
-    measured in consecutive lexical sub-words in the upcoming language burst.
+    measured in consecutive lexical *words* in the upcoming language burst
+    (see ``DURATION_UNIT``), so it does not depend on the tokenizer.
 
     Neutral punctuation is retained as model input but is not treated as a
     language.  A target immediately before neutral punctuation is ignored.  At
@@ -226,8 +263,10 @@ def encode_and_label(
     valid_languages = [
         str(subword_language_ids[position]) for position in valid_positions
     ]
+    word_bursts = word_burst_lengths(word_language_ids)
     valid_switch_labels, valid_duration_labels = build_predictive_labels(
-        valid_languages
+        valid_languages,
+        burst_lengths=[word_bursts[word_ids[position]] for position in valid_positions],
     )
     for index, position in enumerate(valid_positions):
         switch_labels[position] = valid_switch_labels[index]
@@ -240,6 +279,7 @@ def encode_and_label(
             "subword_language_ids": subword_language_ids,
             "switch_labels": switch_labels,
             "duration_labels": duration_labels,
+            "duration_unit": DURATION_UNIT,
         }
     )
     return result
