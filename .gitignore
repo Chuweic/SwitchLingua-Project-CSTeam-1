@@ -9,3 +9,6 @@ huggingface/
 data/processed/*.parquet
 
 logs/
+
+checkpoints/
+*.pt

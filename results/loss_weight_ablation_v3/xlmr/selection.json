@@ -1,0 +1,618 @@
+{
+  "selected_weight": 0.125,
+  "selected": {
+    "duration_weight": 0.125,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "validation_f1": {
+      "mean": 0.6386820862824705,
+      "sd": 0.0021099418488737835,
+      "n": 3
+    },
+    "validation_duration_accuracy": {
+      "mean": 0.6478401840811631,
+      "sd": 0.0017122377935095395,
+      "n": 3
+    },
+    "best_epochs": [
+      4,
+      5,
+      5
+    ],
+    "f1_minus_control": {
+      "mean": 0.03365133026370615,
+      "sd": 0.006277062510551841,
+      "n": 3
+    },
+    "passes_duration_guard": true,
+    "reference_only": false,
+    "eligible": true
+  },
+  "summary": [
+    {
+      "duration_weight": 1.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "validation_f1": {
+        "mean": 0.6050307560187643,
+        "sd": 0.00613746188563237,
+        "n": 3
+      },
+      "validation_duration_accuracy": {
+        "mean": 0.627340236376948,
+        "sd": 0.005498771855703366,
+        "n": 3
+      },
+      "best_epochs": [
+        8,
+        7,
+        6
+      ],
+      "f1_minus_control": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "n": 3
+      },
+      "passes_duration_guard": true,
+      "reference_only": false,
+      "eligible": true
+    },
+    {
+      "duration_weight": 0.5,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "validation_f1": {
+        "mean": 0.6271790576755796,
+        "sd": 0.0022882430523360558,
+        "n": 3
+      },
+      "validation_duration_accuracy": {
+        "mean": 0.6320468570233239,
+        "sd": 0.012444638854754926,
+        "n": 3
+      },
+      "best_epochs": [
+        6,
+        7,
+        5
+      ],
+      "f1_minus_control": {
+        "mean": 0.02214830165681525,
+        "sd": 0.00705376600519942,
+        "n": 3
+      },
+      "passes_duration_guard": true,
+      "reference_only": false,
+      "eligible": true
+    },
+    {
+      "duration_weight": 0.3,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "validation_f1": {
+        "mean": 0.6326297494605838,
+        "sd": 0.0013985480795357002,
+        "n": 3
+      },
+      "validation_duration_accuracy": {
+        "mean": 0.6411114597496775,
+        "sd": 0.004689545119403199,
+        "n": 3
+      },
+      "best_epochs": [
+        4,
+        5,
+        5
+      ],
+      "f1_minus_control": {
+        "mean": 0.027598993441819413,
+        "sd": 0.005273175680453079,
+        "n": 3
+      },
+      "passes_duration_guard": true,
+      "reference_only": false,
+      "eligible": true
+    },
+    {
+      "duration_weight": 0.2,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "validation_f1": {
+        "mean": 0.6364028603016574,
+        "sd": 0.0012596758868861312,
+        "n": 3
+      },
+      "validation_duration_accuracy": {
+        "mean": 0.6463410382456507,
+        "sd": 0.002671354147681981,
+        "n": 3
+      },
+      "best_epochs": [
+        5,
+        5,
+        5
+      ],
+      "f1_minus_control": {
+        "mean": 0.03137210428289302,
+        "sd": 0.006794039191429517,
+        "n": 3
+      },
+      "passes_duration_guard": true,
+      "reference_only": false,
+      "eligible": true
+    },
+    {
+      "duration_weight": 0.125,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "validation_f1": {
+        "mean": 0.6386820862824705,
+        "sd": 0.0021099418488737835,
+        "n": 3
+      },
+      "validation_duration_accuracy": {
+        "mean": 0.6478401840811631,
+        "sd": 0.0017122377935095395,
+        "n": 3
+      },
+      "best_epochs": [
+        4,
+        5,
+        5
+      ],
+      "f1_minus_control": {
+        "mean": 0.03365133026370615,
+        "sd": 0.006277062510551841,
+        "n": 3
+      },
+      "passes_duration_guard": true,
+      "reference_only": false,
+      "eligible": true
+    },
+    {
+      "duration_weight": 0.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "validation_f1": {
+        "mean": 0.6361685270901792,
+        "sd": 0.0019759478819153234,
+        "n": 3
+      },
+      "validation_duration_accuracy": {
+        "mean": 0.270125161245337,
+        "sd": 0.03210677276347781,
+        "n": 3
+      },
+      "best_epochs": [
+        4,
+        4,
+        5
+      ],
+      "f1_minus_control": {
+        "mean": 0.03113777107141495,
+        "sd": 0.005250692605076091,
+        "n": 3
+      },
+      "passes_duration_guard": false,
+      "reference_only": true,
+      "eligible": false
+    }
+  ],
+  "duration_guard_min_accuracy": 0.617340236376948,
+  "control_mean_duration_accuracy": 0.627340236376948,
+  "within_one_sd_of_selected": [],
+  "clear_winner": true,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "reference_vs_selected": {
+    "f1_reference_minus_selected": {
+      "mean": -0.0025135591922912,
+      "sd": 0.0010393441734784091,
+      "n": 3
+    },
+    "verdict": "reference worse",
+    "rule": "The lambda_dur = 0 switch-only reference is never selected or used for later training. It counts as clearly better (or worse) than the selected weight only if the mean of the paired per-seed switch-F1 differences (reference minus selected) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about the duration task as a whole requires the same verdict on both backbones."
+  },
+  "candidates": [
+    {
+      "name": "duration_1p0",
+      "backbone": "xlmr",
+      "model_seed": 42,
+      "switch_weight": 1.0,
+      "duration_weight": 1.0,
+      "best_epoch": 8,
+      "threshold": 0.34,
+      "validation_f1": 0.5989025346224195,
+      "validation_duration_accuracy": 0.6296412509151762,
+      "validation_universality_std": 0.07826471802315602,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_42/duration_1p0.pt",
+      "train_minutes": 3.32,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p5",
+      "backbone": "xlmr",
+      "model_seed": 42,
+      "switch_weight": 1.0,
+      "duration_weight": 0.5,
+      "best_epoch": 6,
+      "threshold": 0.37,
+      "validation_f1": 0.6264493721613679,
+      "validation_duration_accuracy": 0.6285953352159815,
+      "validation_universality_std": 0.07325100904498083,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_42/duration_0p5.pt",
+      "train_minutes": 3.69,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p3",
+      "backbone": "xlmr",
+      "model_seed": 42,
+      "switch_weight": 1.0,
+      "duration_weight": 0.3,
+      "best_epoch": 4,
+      "threshold": 0.32,
+      "validation_f1": 0.6310801241897707,
+      "validation_duration_accuracy": 0.636125928250183,
+      "validation_universality_std": 0.0734909895405011,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_42/duration_0p3.pt",
+      "train_minutes": 3.38,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p2",
+      "backbone": "xlmr",
+      "model_seed": 42,
+      "switch_weight": 1.0,
+      "duration_weight": 0.2,
+      "best_epoch": 5,
+      "threshold": 0.36,
+      "validation_f1": 0.6363107514939976,
+      "validation_duration_accuracy": 0.6433427465746261,
+      "validation_universality_std": 0.06844713255320946,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_42/duration_0p2.pt",
+      "train_minutes": 3.29,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p125",
+      "backbone": "xlmr",
+      "model_seed": 42,
+      "switch_weight": 1.0,
+      "duration_weight": 0.125,
+      "best_epoch": 4,
+      "threshold": 0.31,
+      "validation_f1": 0.6396778295888088,
+      "validation_duration_accuracy": 0.6459575358226127,
+      "validation_universality_std": 0.06807279553487182,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_42/duration_0p125.pt",
+      "train_minutes": 3.45,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p0",
+      "backbone": "xlmr",
+      "model_seed": 42,
+      "switch_weight": 1.0,
+      "duration_weight": 0.0,
+      "best_epoch": 4,
+      "threshold": 0.28,
+      "validation_f1": 0.6359651384662988,
+      "validation_duration_accuracy": 0.3032109611965276,
+      "validation_universality_std": 0.07038111940021301,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_42/duration_0p0.pt",
+      "train_minutes": 3.28,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_1p0",
+      "backbone": "xlmr",
+      "model_seed": 43,
+      "switch_weight": 1.0,
+      "duration_weight": 1.0,
+      "best_epoch": 7,
+      "threshold": 0.32,
+      "validation_f1": 0.6111774168439624,
+      "validation_duration_accuracy": 0.6210647421817801,
+      "validation_universality_std": 0.07144688112007976,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_43/duration_1p0.pt",
+      "train_minutes": 3.19,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p5",
+      "backbone": "xlmr",
+      "model_seed": 43,
+      "switch_weight": 1.0,
+      "duration_weight": 0.5,
+      "best_epoch": 7,
+      "threshold": 0.32,
+      "validation_f1": 0.6253446447507952,
+      "validation_duration_accuracy": 0.6216922916012969,
+      "validation_universality_std": 0.0744401672979857,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_43/duration_0p5.pt",
+      "train_minutes": 3.38,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p3",
+      "backbone": "xlmr",
+      "model_seed": 43,
+      "switch_weight": 1.0,
+      "duration_weight": 0.3,
+      "best_epoch": 5,
+      "threshold": 0.36,
+      "validation_f1": 0.6330109469656712,
+      "validation_duration_accuracy": 0.6454345779730154,
+      "validation_universality_std": 0.07162567070633857,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_43/duration_0p3.pt",
+      "train_minutes": 3.12,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p2",
+      "backbone": "xlmr",
+      "model_seed": 43,
+      "switch_weight": 1.0,
+      "duration_weight": 0.2,
+      "best_epoch": 5,
+      "threshold": 0.39,
+      "validation_f1": 0.6351917670150125,
+      "validation_duration_accuracy": 0.6484677335006799,
+      "validation_universality_std": 0.07246888221116875,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_43/duration_0p2.pt",
+      "train_minutes": 3.2,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p125",
+      "backbone": "xlmr",
+      "model_seed": 43,
+      "switch_weight": 1.0,
+      "duration_weight": 0.125,
+      "best_epoch": 5,
+      "threshold": 0.37,
+      "validation_f1": 0.6401098901098901,
+      "validation_duration_accuracy": 0.6482585503608409,
+      "validation_universality_std": 0.06801756425452529,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_43/duration_0p125.pt",
+      "train_minutes": 3.4,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p0",
+      "backbone": "xlmr",
+      "model_seed": 43,
+      "switch_weight": 1.0,
+      "duration_weight": 0.0,
+      "best_epoch": 4,
+      "threshold": 0.4,
+      "validation_f1": 0.6382383029128306,
+      "validation_duration_accuracy": 0.2680681937035875,
+      "validation_universality_std": 0.06654275079211561,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_43/duration_0p0.pt",
+      "train_minutes": 3.29,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_1p0",
+      "backbone": "xlmr",
+      "model_seed": 44,
+      "switch_weight": 1.0,
+      "duration_weight": 1.0,
+      "best_epoch": 6,
+      "threshold": 0.39,
+      "validation_f1": 0.6050123165899111,
+      "validation_duration_accuracy": 0.6313147160338877,
+      "validation_universality_std": 0.07512371816648127,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_44/duration_1p0.pt",
+      "train_minutes": 3.24,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p5",
+      "backbone": "xlmr",
+      "model_seed": 44,
+      "switch_weight": 1.0,
+      "duration_weight": 0.5,
+      "best_epoch": 5,
+      "threshold": 0.34,
+      "validation_f1": 0.6297431561145757,
+      "validation_duration_accuracy": 0.6458529442526932,
+      "validation_universality_std": 0.06975007206162995,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_44/duration_0p5.pt",
+      "train_minutes": 3.21,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p3",
+      "backbone": "xlmr",
+      "model_seed": 44,
+      "switch_weight": 1.0,
+      "duration_weight": 0.3,
+      "best_epoch": 5,
+      "threshold": 0.34,
+      "validation_f1": 0.6337981772263094,
+      "validation_duration_accuracy": 0.6417738730258341,
+      "validation_universality_std": 0.06959988873825688,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_44/duration_0p3.pt",
+      "train_minutes": 3.25,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p2",
+      "backbone": "xlmr",
+      "model_seed": 44,
+      "switch_weight": 1.0,
+      "duration_weight": 0.2,
+      "best_epoch": 5,
+      "threshold": 0.32,
+      "validation_f1": 0.637706062395962,
+      "validation_duration_accuracy": 0.6472126346616462,
+      "validation_universality_std": 0.07013118125151098,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_44/duration_0p2.pt",
+      "train_minutes": 3.23,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p125",
+      "backbone": "xlmr",
+      "model_seed": 44,
+      "switch_weight": 1.0,
+      "duration_weight": 0.125,
+      "best_epoch": 5,
+      "threshold": 0.31,
+      "validation_f1": 0.6362585391487126,
+      "validation_duration_accuracy": 0.6493044660600356,
+      "validation_universality_std": 0.06738985255158043,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_44/duration_0p125.pt",
+      "train_minutes": 3.33,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    },
+    {
+      "name": "duration_0p0",
+      "backbone": "xlmr",
+      "model_seed": 44,
+      "switch_weight": 1.0,
+      "duration_weight": 0.0,
+      "best_epoch": 5,
+      "threshold": 0.33,
+      "validation_f1": 0.6343021398914085,
+      "validation_duration_accuracy": 0.23909632883589582,
+      "validation_universality_std": 0.06649913816267182,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3/xlmr/seed_44/duration_0p0.pt",
+      "train_minutes": 2.31,
+      "gpu": "NVIDIA GeForce RTX 5090"
+    }
+  ],
+  "metadata": {
+    "runner": "examples/loss_weight_ablation.py",
+    "backbone": "xlmr",
+    "model": "xlm-roberta-base",
+    "tokenizer": "xlm-roberta-base",
+    "precision": "bf16",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "python": "3.13.13",
+    "pytorch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "cuda": "13.0",
+    "code_commit": "a5d3a4168c12b87cba6848f35472a9f7ef27044d",
+    "git_dirty": true,
+    "runner_sha256": "aac39dd055b6494c2794619bb4eb21298ccf67033ee9f37232c3f3336877b49f",
+    "source_sha256": {
+      "src/train.py": "bf6217eaa7839bb8c1216d5190cd3df5cd502fe2f565d9028f1aec3172c3b864",
+      "src/multitask_model.py": "219c8fbdf8538c91eb54d73dd6532a78913162b041c75abcb53481a90e7de0aa",
+      "src/streaming_dataloader.py": "27404b3b29259de496102a9d9ffa2950570817195eed2d5af0666d66fe6d7c69",
+      "src/switchlingua_labels.py": "c94ee3a7a9f52b60f894062a1ab17f6b796bdffab6b8a0c48e3c211e3a536fc5"
+    },
+    "dataset_sha256": {
+      "train": "51f50db2ebd48fae5fc30a0f7212fb7118c5255e317a2ef1bbe66318999991a4",
+      "validation": "0b89560665339b1b1b949e75ded89e09394d74424c181697b4d822ce8e9ca073"
+    },
+    "duration_unit": "word",
+    "preprocessing": {
+      "name": "v3",
+      "cantonese_segmenter": "pycantonese",
+      "japanese_segmenter": "unidic",
+      "vietnamese_segmenter": "pyvi",
+      "korean_attach_suffixes": true,
+      "model_input": "raw_text",
+      "hindi_devanagari_rows_only": true,
+      "drop_cross_split_duplicates": true
+    },
+    "segmenters": {
+      "jieba": "0.42.1",
+      "lingua-language-detector": "2.2.0",
+      "pycantonese": "5.0.0",
+      "fugashi": "1.5.2",
+      "unidic-lite": "1.0.8",
+      "pyvi": "0.1.1"
+    },
+    "max_duration_drop_pp": 1.0,
+    "smoke": false,
+    "selection_rule": "For each duration weight, average validation anticipatory F1 and validation duration accuracy across model seeds, each at that run's best validation-F1 epoch. Eligible: mean duration accuracy >= the 1.0 control's mean minus 1 percentage points. Selected: eligible weight with the highest mean F1 (ties: higher mean duration accuracy). Weight 0 is a single-task reference and is never selected. The test split is not read before selection.",
+    "reference_rule": "The lambda_dur = 0 switch-only reference is never selected or used for later training. It counts as clearly better (or worse) than the selected weight only if the mean of the paired per-seed switch-F1 differences (reference minus selected) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about the duration task as a whole requires the same verdict on both backbones.",
+    "punctuation_mode": "neutral",
+    "language_pairs": [
+      "Arabic-English",
+      "Cantonese-English",
+      "Chinese-English",
+      "French-English",
+      "German-English",
+      "Hindi-English",
+      "Italian-English",
+      "Japanese-English",
+      "Korean-English",
+      "Malay-English",
+      "Philippines-English",
+      "Russian-English",
+      "Spanish-English",
+      "Vietnamese-English"
+    ],
+    "rows_per_pair": {
+      "train": 500,
+      "validation": 150,
+      "test": 150
+    },
+    "utterances_per_row": 2,
+    "data_seed": 42,
+    "epochs": 8,
+    "learning_rate": 5e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "gradient_clip": 1.0,
+    "dropout": 0.1,
+    "batch_size": 32,
+    "max_length": 128,
+    "switch_weight": 1.0,
+    "record_counts": {
+      "train": 12290,
+      "validation": 3731
+    },
+    "lid_vocab": {
+      "ar": 0,
+      "de": 1,
+      "en": 2,
+      "es": 3,
+      "fr": 4,
+      "hi": 5,
+      "it": 6,
+      "ja": 7,
+      "ko": 8,
+      "ms": 9,
+      "neutral": 10,
+      "ru": 11,
+      "tl": 12,
+      "vi": 13,
+      "yue": 14,
+      "zh": 15
+    }
+  },
+  "selection_uses_test": false,
+  "created_at": "2026-12-02T00:07:42.523565+00:00"
+}

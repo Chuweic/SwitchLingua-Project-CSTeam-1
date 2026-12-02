@@ -9,12 +9,18 @@ import statistics
 from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
 
 from src.switchlingua_labels import (
+    DEFAULT_PREPROCESSING,
     DEFAULT_TOKENIZER,
     IGNORE_INDEX,
+    PREPROCESSING,
     PUNCTUATION_MODES,
     SELECTED_LANGUAGE_PAIRS,
+    SPLIT_ORDER,
+    cross_split_exclusions,
+    get_preprocessing,
     load_fast_tokenizer,
     records_from_parquet,
+    segmenter_versions,
 )
 
 
@@ -154,6 +160,12 @@ def main() -> None:
             "punctuation; Approach C: keep punctuation with a neutral LID."
         ),
     )
+    parser.add_argument(
+        "--preprocessing",
+        choices=sorted(PREPROCESSING),
+        default=DEFAULT_PREPROCESSING,
+        help="labelling preset (see Preprocessing in src/switchlingua_labels.py)",
+    )
     args = parser.parse_args()
 
     tokenizer = load_fast_tokenizer(args.tokenizer)
@@ -162,15 +174,21 @@ def main() -> None:
         "validation": args.validation_rows_per_pair,
         "test": args.test_rows_per_pair,
     }
+    paths = {split: str(Path(args.data_dir) / f"{split}.parquet") for split in SPLIT_ORDER}
+    common = {
+        "language_pairs": args.pairs,
+        "max_utterances_per_row": args.utterances_per_row,
+        "seed": args.seed,
+        "preprocessing": args.preprocessing,
+    }
     records = {
         split: records_from_parquet(
-            str(Path(args.data_dir) / f"{split}.parquet"),
+            paths[split],
             tokenizer,
-            language_pairs=args.pairs,
             max_rows_per_pair=limit,
-            max_utterances_per_row=args.utterances_per_row,
-            seed=args.seed,
             punctuation_mode=args.punctuation_mode,
+            exclude_texts=cross_split_exclusions(split, paths, rows_per_pair=limits, **common),
+            **common,
         )
         for split, limit in limits.items()
     }
@@ -183,6 +201,8 @@ def main() -> None:
         "language_pairs": args.pairs,
         "weak_lid_labels": True,
         "punctuation_mode": args.punctuation_mode,
+        "preprocessing": get_preprocessing(args.preprocessing).as_dict(),
+        "segmenters": segmenter_versions(args.preprocessing),
         "seed": args.seed,
         "rows_per_pair": limits,
         "utterances_per_row": args.utterances_per_row,

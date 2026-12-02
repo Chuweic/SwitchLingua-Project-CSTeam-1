@@ -146,8 +146,11 @@ def test_han_languages_use_word_segmentation_before_model_tokenization():
         "我喜欢机器学习", language="Chinese"
     ) == ["我", "喜欢", "机器", "学习"]
     assert switchlingua_labels.tokenize_mixed_text(
-        "研究team真係好", language="Cantonese"
+        "研究team真係好", language="Cantonese", preprocessing="v2"
     ) == ["研究", "team", "真", "係", "好"]
+    assert switchlingua_labels.tokenize_mixed_text(
+        "研究team真係好", language="Cantonese", preprocessing="v3"
+    ) == ["研究", "team", "真係", "好"]
 
 
 def test_mixed_han_and_latin_text_keeps_language_aware_word_units():
@@ -369,6 +372,7 @@ def test_parquet_adapter_applies_punctuation_mode_before_labeling(monkeypatch):
         "unused.parquet",
         FakeTokenizer(),
         punctuation_mode="drop",
+        preprocessing="v2",  # FakeTokenizer only reads pre-split words
     )
 
     assert len(records) == 1
@@ -398,6 +402,7 @@ def test_parquet_adapter_records_neutral_punctuation_metadata(monkeypatch):
         "unused.parquet",
         FakeTokenizer(),
         punctuation_mode="neutral",
+        preprocessing="v2",  # FakeTokenizer only reads pre-split words
     )
 
     assert len(records) == 1

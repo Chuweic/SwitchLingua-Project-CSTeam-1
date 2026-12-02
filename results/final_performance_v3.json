@@ -1,0 +1,1767 @@
+{
+  "title": "SwitchLingua anticipatory code-switch prediction: final performance",
+  "created_at": "2026-12-02T04:35:10.261206+00:00",
+  "preprocessing": {
+    "name": "v3",
+    "cantonese_segmenter": "pycantonese",
+    "japanese_segmenter": "unidic",
+    "vietnamese_segmenter": "pyvi",
+    "korean_attach_suffixes": true,
+    "model_input": "raw_text",
+    "hindi_devanagari_rows_only": true,
+    "drop_cross_split_duplicates": true
+  },
+  "segmenters": {
+    "jieba": "0.42.1",
+    "lingua-language-detector": "2.2.0",
+    "pycantonese": "5.0.0",
+    "fugashi": "1.5.2",
+    "unidic-lite": "1.0.8",
+    "pyvi": "0.1.1"
+  },
+  "setup": {
+    "language_pairs": [
+      "Arabic-English",
+      "Cantonese-English",
+      "Chinese-English",
+      "French-English",
+      "German-English",
+      "Hindi-English",
+      "Italian-English",
+      "Japanese-English",
+      "Korean-English",
+      "Malay-English",
+      "Philippines-English",
+      "Russian-English",
+      "Spanish-English",
+      "Vietnamese-English"
+    ],
+    "rows_per_pair": {
+      "train": 500,
+      "validation": 150,
+      "test": 150
+    },
+    "utterances_per_row": 2,
+    "punctuation_mode": "neutral",
+    "duration_unit": "word",
+    "duration_classes": {
+      "short": "1-2 words",
+      "medium": "3-6 words",
+      "long": "7+ words"
+    },
+    "epochs": 8,
+    "learning_rate": 5e-05,
+    "batch_size": 32,
+    "max_length": 128,
+    "precision": "bf16",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "test_records": 3729,
+    "selection_rule": "For each duration weight, average validation anticipatory F1 and validation duration accuracy across model seeds, each at that run's best validation-F1 epoch. Eligible: mean duration accuracy >= the 1.0 control's mean minus 1 percentage points. Selected: eligible weight with the highest mean F1 (ties: higher mean duration accuracy). Weight 0 is a single-task reference and is never selected. The test split is not read before selection.",
+    "reference_rule": "The lambda_dur = 0 switch-only reference is never selected or used for later training. It counts as clearly better (or worse) than the selected weight only if the mean of the paired per-seed switch-F1 differences (reference minus selected) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about the duration task as a whole requires the same verdict on both backbones."
+  },
+  "metric_definitions": {
+    "anticipatory_f1": "F1 of the switch class: at token t, predict whether token t+1 is in a different language, from the prefix only",
+    "duration_accuracy": "accuracy of the short/medium/long class of the upcoming burst, at true switch positions",
+    "duration_balanced_accuracy": "mean per-class recall of the duration head (insensitive to the majority class)",
+    "macro_average_accuracy": "unweighted mean of switch recall (the switch head's accuracy at true switches) over inter- and intra-sentential switches; _all_types also includes tag switches. Switch types come from examples/qualitative_analysis.py, so learned models only",
+    "universality_std": "population standard deviation of per-pair anticipatory F1 (lower = more uniform)"
+  },
+  "models": [
+    {
+      "paradigm": "naive current-token baseline",
+      "backbone": null,
+      "duration_weight": null,
+      "seeds": null,
+      "test": {
+        "anticipatory_f1": {
+          "mean": 0.49425994259942596,
+          "sd": 0.0,
+          "n": 1
+        },
+        "precision": {
+          "mean": 0.464950342300646,
+          "sd": 0.0,
+          "n": 1
+        },
+        "recall": {
+          "mean": 0.5275134011596105,
+          "sd": 0.0,
+          "n": 1
+        },
+        "duration_accuracy": {
+          "mean": 0.6215950114867083,
+          "sd": 0.0,
+          "n": 1
+        },
+        "duration_balanced_accuracy": null,
+        "universality_std": {
+          "mean": 0.040505754422782515,
+          "sd": 0.0,
+          "n": 1
+        },
+        "macro_average_accuracy": null,
+        "macro_average_accuracy_all_types": null
+      },
+      "by_language_pair_f1": {
+        "Arabic-English": {
+          "mean": 0.5120879120879122,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Cantonese-English": {
+          "mean": 0.40225563909774437,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Chinese-English": {
+          "mean": 0.5325779036827195,
+          "sd": 0.0,
+          "n": 1
+        },
+        "French-English": {
+          "mean": 0.4849673202614379,
+          "sd": 0.0,
+          "n": 1
+        },
+        "German-English": {
+          "mean": 0.4958448753462605,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Hindi-English": {
+          "mean": 0.44801223241590216,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Italian-English": {
+          "mean": 0.5332562174667438,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Japanese-English": {
+          "mean": 0.5384615384615383,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Korean-English": {
+          "mean": 0.5684210526315789,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Malay-English": {
+          "mean": 0.4572564612326044,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Philippines-English": {
+          "mean": 0.48329779673063256,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Russian-English": {
+          "mean": 0.497420020639835,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Spanish-English": {
+          "mean": 0.5027027027027028,
+          "sd": 0.0,
+          "n": 1
+        },
+        "Vietnamese-English": {
+          "mean": 0.4918851435705368,
+          "sd": 0.0,
+          "n": 1
+        }
+      },
+      "definition": "P(switch at t+1 | current token_id at t), trained on train only"
+    },
+    {
+      "paradigm": "multitask, selected on validation",
+      "backbone": "xlmr",
+      "duration_weight": 0.125,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "test": {
+        "anticipatory_f1": {
+          "mean": 0.6391077508103487,
+          "sd": 0.0013175269169278647,
+          "n": 3
+        },
+        "precision": {
+          "mean": 0.6392511171946723,
+          "sd": 0.0035624586439203633,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.6389923329682367,
+          "sd": 0.004175053352145876,
+          "n": 3
+        },
+        "duration_accuracy": {
+          "mean": 0.6550565899963491,
+          "sd": 0.0007292801882233952,
+          "n": 3
+        },
+        "duration_balanced_accuracy": {
+          "mean": 0.5758306914458476,
+          "sd": 0.012003418522020947,
+          "n": 3
+        },
+        "universality_std": {
+          "mean": 0.06312312315077975,
+          "sd": 0.002151485234965797,
+          "n": 3
+        },
+        "macro_average_accuracy": {
+          "mean": 0.7547559675466653,
+          "sd": 0.0027209329064232456,
+          "n": 3
+        },
+        "macro_average_accuracy_all_types": {
+          "mean": 0.8129384045939516,
+          "sd": 0.0012541186731410642,
+          "n": 3
+        }
+      },
+      "duration": {
+        "majority_class_accuracy": 0.5244249726177437,
+        "per_class_recall": {
+          "short": 0.8500417710944027,
+          "medium": 0.31951560316721006,
+          "long": 0.5579347000759302
+        },
+        "target_share": {
+          "short": 0.5244249726177437,
+          "medium": 0.23515881708652794,
+          "long": 0.24041621029572838
+        }
+      },
+      "by_language_pair_f1": {
+        "Arabic-English": {
+          "mean": 0.6920634575501832,
+          "sd": 0.0125400095163975,
+          "n": 3
+        },
+        "Cantonese-English": {
+          "mean": 0.5657301717243107,
+          "sd": 0.010946821718081132,
+          "n": 3
+        },
+        "Chinese-English": {
+          "mean": 0.7186725730642122,
+          "sd": 0.004129434471236475,
+          "n": 3
+        },
+        "French-English": {
+          "mean": 0.5961049481748053,
+          "sd": 0.007880657102289452,
+          "n": 3
+        },
+        "German-English": {
+          "mean": 0.6023461850035621,
+          "sd": 0.006886838291908075,
+          "n": 3
+        },
+        "Hindi-English": {
+          "mean": 0.6660903678758339,
+          "sd": 0.007164524198222951,
+          "n": 3
+        },
+        "Italian-English": {
+          "mean": 0.628528991246382,
+          "sd": 0.007499861950755017,
+          "n": 3
+        },
+        "Japanese-English": {
+          "mean": 0.7666937271719299,
+          "sd": 0.003750230158274337,
+          "n": 3
+        },
+        "Korean-English": {
+          "mean": 0.7657869650045689,
+          "sd": 0.004672871260744929,
+          "n": 3
+        },
+        "Malay-English": {
+          "mean": 0.5658131200962142,
+          "sd": 0.00725925006900931,
+          "n": 3
+        },
+        "Philippines-English": {
+          "mean": 0.626006171742937,
+          "sd": 0.007238767292143848,
+          "n": 3
+        },
+        "Russian-English": {
+          "mean": 0.674699839029217,
+          "sd": 0.0022430426799053167,
+          "n": 3
+        },
+        "Spanish-English": {
+          "mean": 0.6355003199158206,
+          "sd": 0.005256038236080213,
+          "n": 3
+        },
+        "Vietnamese-English": {
+          "mean": 0.6288021311606201,
+          "sd": 0.004413658523112063,
+          "n": 3
+        }
+      }
+    },
+    {
+      "paradigm": "multitask, equal-weight control",
+      "backbone": "xlmr",
+      "duration_weight": 1.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "test": {
+        "anticipatory_f1": {
+          "mean": 0.6064850229066162,
+          "sd": 0.0066229862791678815,
+          "n": 3
+        },
+        "precision": {
+          "mean": 0.6072923131338366,
+          "sd": 0.006415550424690444,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.6059145673603504,
+          "sd": 0.016101884307502343,
+          "n": 3
+        },
+        "duration_accuracy": {
+          "mean": 0.6351953267615918,
+          "sd": 0.0038884089473732847,
+          "n": 3
+        },
+        "duration_balanced_accuracy": {
+          "mean": 0.5719286815384423,
+          "sd": 0.006851420579223408,
+          "n": 3
+        },
+        "universality_std": {
+          "mean": 0.07010106885545801,
+          "sd": 0.0034446436658035805,
+          "n": 3
+        },
+        "macro_average_accuracy": {
+          "mean": 0.739542902188251,
+          "sd": 0.010697498914650747,
+          "n": 3
+        },
+        "macro_average_accuracy_all_types": {
+          "mean": 0.8054147581072857,
+          "sd": 0.008673501365870933,
+          "n": 3
+        }
+      },
+      "duration": {
+        "majority_class_accuracy": 0.5244249726177437,
+        "per_class_recall": {
+          "short": 0.7906571985519354,
+          "medium": 0.35398230088495575,
+          "long": 0.5711465451784359
+        },
+        "target_share": {
+          "short": 0.5244249726177437,
+          "medium": 0.23515881708652794,
+          "long": 0.24041621029572838
+        }
+      },
+      "by_language_pair_f1": {
+        "Arabic-English": {
+          "mean": 0.6820588798718337,
+          "sd": 0.009844793869489629,
+          "n": 3
+        },
+        "Cantonese-English": {
+          "mean": 0.5218134740308704,
+          "sd": 0.0019514991385408819,
+          "n": 3
+        },
+        "Chinese-English": {
+          "mean": 0.6966373368039323,
+          "sd": 0.002676789722211918,
+          "n": 3
+        },
+        "French-English": {
+          "mean": 0.5529058901596796,
+          "sd": 0.014432849804577774,
+          "n": 3
+        },
+        "German-English": {
+          "mean": 0.5575427097439337,
+          "sd": 0.022935599080193637,
+          "n": 3
+        },
+        "Hindi-English": {
+          "mean": 0.6477806277822687,
+          "sd": 0.008637325365139597,
+          "n": 3
+        },
+        "Italian-English": {
+          "mean": 0.5823968518853787,
+          "sd": 0.012800277023671447,
+          "n": 3
+        },
+        "Japanese-English": {
+          "mean": 0.7405949228731167,
+          "sd": 0.0026744342474184727,
+          "n": 3
+        },
+        "Korean-English": {
+          "mean": 0.7389898963980405,
+          "sd": 0.004243557945698898,
+          "n": 3
+        },
+        "Malay-English": {
+          "mean": 0.5377160736042875,
+          "sd": 0.0064720553996731826,
+          "n": 3
+        },
+        "Philippines-English": {
+          "mean": 0.5864861476048077,
+          "sd": 0.007266654417360379,
+          "n": 3
+        },
+        "Russian-English": {
+          "mean": 0.6469736370502195,
+          "sd": 0.010655506095054716,
+          "n": 3
+        },
+        "Spanish-English": {
+          "mean": 0.6046792371833649,
+          "sd": 0.010075716689849055,
+          "n": 3
+        },
+        "Vietnamese-English": {
+          "mean": 0.5962037168169444,
+          "sd": 0.016577731895331377,
+          "n": 3
+        }
+      }
+    },
+    {
+      "paradigm": "switch-only reference",
+      "backbone": "xlmr",
+      "duration_weight": 0.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "test": {
+        "anticipatory_f1": {
+          "mean": 0.6356214177720654,
+          "sd": 0.001518600652240052,
+          "n": 3
+        },
+        "precision": {
+          "mean": 0.6355237800924891,
+          "sd": 0.015621068846265676,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.636144578313253,
+          "sd": 0.01287280612205153,
+          "n": 3
+        },
+        "duration_accuracy": null,
+        "duration_balanced_accuracy": null,
+        "universality_std": {
+          "mean": 0.0629965534249189,
+          "sd": 0.001006979679882974,
+          "n": 3
+        },
+        "macro_average_accuracy": {
+          "mean": 0.7550080410545527,
+          "sd": 0.00781502469523273,
+          "n": 3
+        },
+        "macro_average_accuracy_all_types": {
+          "mean": 0.8143587304662409,
+          "sd": 0.012796106560265533,
+          "n": 3
+        }
+      },
+      "duration": null,
+      "by_language_pair_f1": {
+        "Arabic-English": {
+          "mean": 0.6841780027110383,
+          "sd": 0.011581555007490228,
+          "n": 3
+        },
+        "Cantonese-English": {
+          "mean": 0.5699549106027685,
+          "sd": 0.015890971178149006,
+          "n": 3
+        },
+        "Chinese-English": {
+          "mean": 0.7246418144477115,
+          "sd": 0.005211038177157717,
+          "n": 3
+        },
+        "French-English": {
+          "mean": 0.5897660044842552,
+          "sd": 0.010621874212704871,
+          "n": 3
+        },
+        "German-English": {
+          "mean": 0.5987903951332699,
+          "sd": 0.004353167642490817,
+          "n": 3
+        },
+        "Hindi-English": {
+          "mean": 0.6644337372081323,
+          "sd": 0.005168092103771184,
+          "n": 3
+        },
+        "Italian-English": {
+          "mean": 0.6229868853656714,
+          "sd": 0.0067871820398072566,
+          "n": 3
+        },
+        "Japanese-English": {
+          "mean": 0.7613781378471197,
+          "sd": 0.013248649372138946,
+          "n": 3
+        },
+        "Korean-English": {
+          "mean": 0.7609564116218639,
+          "sd": 0.003789767507558773,
+          "n": 3
+        },
+        "Malay-English": {
+          "mean": 0.5615541542997388,
+          "sd": 0.011012918920318313,
+          "n": 3
+        },
+        "Philippines-English": {
+          "mean": 0.6222082877019383,
+          "sd": 0.006402823759272844,
+          "n": 3
+        },
+        "Russian-English": {
+          "mean": 0.6698597575650407,
+          "sd": 0.008075512836059152,
+          "n": 3
+        },
+        "Spanish-English": {
+          "mean": 0.6281961046351462,
+          "sd": 0.007899891117925228,
+          "n": 3
+        },
+        "Vietnamese-English": {
+          "mean": 0.6306689374963823,
+          "sd": 0.0016816119445802792,
+          "n": 3
+        }
+      },
+      "note": "Switch-only reference: the duration head is untrained, so its duration numbers are not meaningful."
+    },
+    {
+      "paradigm": "duration-only reference",
+      "backbone": "xlmr",
+      "duration_weight": 1.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "test": {
+        "anticipatory_f1": null,
+        "precision": null,
+        "recall": null,
+        "duration_accuracy": {
+          "mean": 0.6426433004746258,
+          "sd": 0.004468372580171176,
+          "n": 3
+        },
+        "duration_balanced_accuracy": {
+          "mean": 0.5387954883726385,
+          "sd": 0.02073412749960908,
+          "n": 3
+        },
+        "universality_std": null,
+        "macro_average_accuracy": null,
+        "macro_average_accuracy_all_types": null
+      },
+      "duration": {
+        "majority_class_accuracy": 0.5244249726177437,
+        "per_class_recall": {
+          "short": 0.898078529657477,
+          "medium": 0.19484552088185064,
+          "long": 0.5234624145785877
+        },
+        "target_share": {
+          "short": 0.5244249726177437,
+          "medium": 0.23515881708652794,
+          "long": 0.24041621029572838
+        }
+      },
+      "by_language_pair_f1": {},
+      "switch_weight": 0.0,
+      "note": "Duration-only reference: the switch head is untrained, so its switch numbers are not meaningful."
+    },
+    {
+      "paradigm": "multitask, selected on validation",
+      "backbone": "mbert",
+      "duration_weight": 0.125,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "test": {
+        "anticipatory_f1": {
+          "mean": 0.6372145789811401,
+          "sd": 0.002696713279062883,
+          "n": 3
+        },
+        "precision": {
+          "mean": 0.652543596762832,
+          "sd": 0.007022006536083549,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.6227090178897408,
+          "sd": 0.009069329574198506,
+          "n": 3
+        },
+        "duration_accuracy": {
+          "mean": 0.6495801387367652,
+          "sd": 0.004971620463145138,
+          "n": 3
+        },
+        "duration_balanced_accuracy": {
+          "mean": 0.5809016484905994,
+          "sd": 0.012637201723606844,
+          "n": 3
+        },
+        "universality_std": {
+          "mean": 0.06294582216141116,
+          "sd": 0.0010881337201183727,
+          "n": 3
+        },
+        "macro_average_accuracy": {
+          "mean": 0.7434046466492896,
+          "sd": 0.006285138556870227,
+          "n": 3
+        },
+        "macro_average_accuracy_all_types": {
+          "mean": 0.8052250908933409,
+          "sd": 0.011330767914021149,
+          "n": 3
+        }
+      },
+      "duration": {
+        "majority_class_accuracy": 0.5244249726177437,
+        "per_class_recall": {
+          "short": 0.8182261208576999,
+          "medium": 0.3381462505822077,
+          "long": 0.5863325740318907
+        },
+        "target_share": {
+          "short": 0.5244249726177437,
+          "medium": 0.23515881708652794,
+          "long": 0.24041621029572838
+        }
+      },
+      "by_language_pair_f1": {
+        "Arabic-English": {
+          "mean": 0.6743381191837697,
+          "sd": 0.012232917494394816,
+          "n": 3
+        },
+        "Cantonese-English": {
+          "mean": 0.5661159029827751,
+          "sd": 0.0037678814850285367,
+          "n": 3
+        },
+        "Chinese-English": {
+          "mean": 0.7115565148813715,
+          "sd": 0.011655689933847597,
+          "n": 3
+        },
+        "French-English": {
+          "mean": 0.592460293385362,
+          "sd": 0.006656956569613217,
+          "n": 3
+        },
+        "German-English": {
+          "mean": 0.611585155585773,
+          "sd": 0.005533564538462419,
+          "n": 3
+        },
+        "Hindi-English": {
+          "mean": 0.6762101708088174,
+          "sd": 0.011611875015551623,
+          "n": 3
+        },
+        "Italian-English": {
+          "mean": 0.6356342242360528,
+          "sd": 0.008685798383234848,
+          "n": 3
+        },
+        "Japanese-English": {
+          "mean": 0.7671308563240665,
+          "sd": 0.005469712937492073,
+          "n": 3
+        },
+        "Korean-English": {
+          "mean": 0.7622480220993046,
+          "sd": 0.008999891058086922,
+          "n": 3
+        },
+        "Malay-English": {
+          "mean": 0.5545829148853411,
+          "sd": 0.005219279127190606,
+          "n": 3
+        },
+        "Philippines-English": {
+          "mean": 0.6088274063295268,
+          "sd": 0.0037162470204811647,
+          "n": 3
+        },
+        "Russian-English": {
+          "mean": 0.6553955730100012,
+          "sd": 0.015548910639399893,
+          "n": 3
+        },
+        "Spanish-English": {
+          "mean": 0.6524355264493141,
+          "sd": 0.002541103290425053,
+          "n": 3
+        },
+        "Vietnamese-English": {
+          "mean": 0.6244457934072615,
+          "sd": 0.00909018968465702,
+          "n": 3
+        }
+      }
+    },
+    {
+      "paradigm": "multitask, equal-weight control",
+      "backbone": "mbert",
+      "duration_weight": 1.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "test": {
+        "anticipatory_f1": {
+          "mean": 0.6092815409396891,
+          "sd": 0.0036988250771684272,
+          "n": 3
+        },
+        "precision": {
+          "mean": 0.6293544925585809,
+          "sd": 0.004997275297725468,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.5905805038335159,
+          "sd": 0.010919445065820063,
+          "n": 3
+        },
+        "duration_accuracy": {
+          "mean": 0.627710843373494,
+          "sd": 0.00417936123293295,
+          "n": 3
+        },
+        "duration_balanced_accuracy": {
+          "mean": 0.5725221535242687,
+          "sd": 0.007789108592067645,
+          "n": 3
+        },
+        "universality_std": {
+          "mean": 0.06737988883643516,
+          "sd": 0.0027028362205645056,
+          "n": 3
+        },
+        "macro_average_accuracy": {
+          "mean": 0.7292875438655879,
+          "sd": 0.007111810521156543,
+          "n": 3
+        },
+        "macro_average_accuracy_all_types": {
+          "mean": 0.7983337348565547,
+          "sd": 0.009317033862790872,
+          "n": 3
+        }
+      },
+      "duration": {
+        "majority_class_accuracy": 0.5244249726177437,
+        "per_class_recall": {
+          "short": 0.7632971317181844,
+          "medium": 0.3809967396367024,
+          "long": 0.5732725892179195
+        },
+        "target_share": {
+          "short": 0.5244249726177437,
+          "medium": 0.23515881708652794,
+          "long": 0.24041621029572838
+        }
+      },
+      "by_language_pair_f1": {
+        "Arabic-English": {
+          "mean": 0.6579970276480367,
+          "sd": 0.006877596353873656,
+          "n": 3
+        },
+        "Cantonese-English": {
+          "mean": 0.5376504093978407,
+          "sd": 0.0057421142030074845,
+          "n": 3
+        },
+        "Chinese-English": {
+          "mean": 0.693931529923803,
+          "sd": 0.007887664902391978,
+          "n": 3
+        },
+        "French-English": {
+          "mean": 0.5537122108492808,
+          "sd": 0.0037019843507282418,
+          "n": 3
+        },
+        "German-English": {
+          "mean": 0.5768883347498677,
+          "sd": 0.004985569221782169,
+          "n": 3
+        },
+        "Hindi-English": {
+          "mean": 0.6427923087208515,
+          "sd": 0.011148042075066244,
+          "n": 3
+        },
+        "Italian-English": {
+          "mean": 0.601513437281428,
+          "sd": 0.006795846161428671,
+          "n": 3
+        },
+        "Japanese-English": {
+          "mean": 0.7411483220391801,
+          "sd": 0.010408659030382284,
+          "n": 3
+        },
+        "Korean-English": {
+          "mean": 0.7491887371502055,
+          "sd": 0.004711282822697169,
+          "n": 3
+        },
+        "Malay-English": {
+          "mean": 0.5338317217668047,
+          "sd": 0.009458946896189036,
+          "n": 3
+        },
+        "Philippines-English": {
+          "mean": 0.5719476309592396,
+          "sd": 0.005974583145636796,
+          "n": 3
+        },
+        "Russian-English": {
+          "mean": 0.650178058856552,
+          "sd": 0.007812745842828863,
+          "n": 3
+        },
+        "Spanish-English": {
+          "mean": 0.6204332634521313,
+          "sd": 0.009520436043888272,
+          "n": 3
+        },
+        "Vietnamese-English": {
+          "mean": 0.5992426807816477,
+          "sd": 0.013613993269742275,
+          "n": 3
+        }
+      }
+    },
+    {
+      "paradigm": "switch-only reference",
+      "backbone": "mbert",
+      "duration_weight": 0.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "test": {
+        "anticipatory_f1": {
+          "mean": 0.6352448990310916,
+          "sd": 0.0065431505640112415,
+          "n": 3
+        },
+        "precision": {
+          "mean": 0.6340930196199541,
+          "sd": 0.011329084106376355,
+          "n": 3
+        },
+        "recall": {
+          "mean": 0.6365461847389559,
+          "sd": 0.009772870103383709,
+          "n": 3
+        },
+        "duration_accuracy": null,
+        "duration_balanced_accuracy": null,
+        "universality_std": {
+          "mean": 0.06067646155579994,
+          "sd": 0.004559517316365733,
+          "n": 3
+        },
+        "macro_average_accuracy": {
+          "mean": 0.7534308249551471,
+          "sd": 0.007995527842078319,
+          "n": 3
+        },
+        "macro_average_accuracy_all_types": {
+          "mean": 0.8114510196150008,
+          "sd": 0.011273496684206656,
+          "n": 3
+        }
+      },
+      "duration": null,
+      "by_language_pair_f1": {
+        "Arabic-English": {
+          "mean": 0.6701839258792358,
+          "sd": 0.01224006695195796,
+          "n": 3
+        },
+        "Cantonese-English": {
+          "mean": 0.5637067844471221,
+          "sd": 0.0089737638668274,
+          "n": 3
+        },
+        "Chinese-English": {
+          "mean": 0.7089396897942958,
+          "sd": 0.004787710122600832,
+          "n": 3
+        },
+        "French-English": {
+          "mean": 0.5852368948703194,
+          "sd": 0.012744342231277793,
+          "n": 3
+        },
+        "German-English": {
+          "mean": 0.6077587321014537,
+          "sd": 0.012701161663240873,
+          "n": 3
+        },
+        "Hindi-English": {
+          "mean": 0.6690786707386539,
+          "sd": 0.0031966057438220195,
+          "n": 3
+        },
+        "Italian-English": {
+          "mean": 0.6348343531415955,
+          "sd": 0.011412249768258049,
+          "n": 3
+        },
+        "Japanese-English": {
+          "mean": 0.7661345353750685,
+          "sd": 0.006540635908467375,
+          "n": 3
+        },
+        "Korean-English": {
+          "mean": 0.7548884607127571,
+          "sd": 0.009909834168729119,
+          "n": 3
+        },
+        "Malay-English": {
+          "mean": 0.5722819356695569,
+          "sd": 0.007344882065037922,
+          "n": 3
+        },
+        "Philippines-English": {
+          "mean": 0.6069812445710046,
+          "sd": 0.0047721114734426365,
+          "n": 3
+        },
+        "Russian-English": {
+          "mean": 0.6615123160530249,
+          "sd": 0.008297174992627663,
+          "n": 3
+        },
+        "Spanish-English": {
+          "mean": 0.6517716949600203,
+          "sd": 0.007071142178732457,
+          "n": 3
+        },
+        "Vietnamese-English": {
+          "mean": 0.6204044182767587,
+          "sd": 0.012753118073770471,
+          "n": 3
+        }
+      },
+      "note": "Switch-only reference: the duration head is untrained, so its duration numbers are not meaningful."
+    },
+    {
+      "paradigm": "duration-only reference",
+      "backbone": "mbert",
+      "duration_weight": 1.0,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "test": {
+        "anticipatory_f1": null,
+        "precision": null,
+        "recall": null,
+        "duration_accuracy": {
+          "mean": 0.6522088353413654,
+          "sd": 0.0020353939196445926,
+          "n": 3
+        },
+        "duration_balanced_accuracy": {
+          "mean": 0.5576756800515544,
+          "sd": 0.011418446601933762,
+          "n": 3
+        },
+        "universality_std": null,
+        "macro_average_accuracy": null,
+        "macro_average_accuracy_all_types": null
+      },
+      "duration": {
+        "majority_class_accuracy": 0.5244249726177437,
+        "per_class_recall": {
+          "short": 0.8834586466165414,
+          "medium": 0.17574910728147802,
+          "long": 0.6138192862566438
+        },
+        "target_share": {
+          "short": 0.5244249726177437,
+          "medium": 0.23515881708652794,
+          "long": 0.24041621029572838
+        }
+      },
+      "by_language_pair_f1": {},
+      "switch_weight": 0.0,
+      "note": "Duration-only reference: the switch head is untrained, so its switch numbers are not meaningful."
+    }
+  ],
+  "comparisons": {
+    "xlmr": {
+      "selected_minus_control": {
+        "anticipatory_f1": {
+          "mean": 0.03262272790373252,
+          "sd": 0.005346251605545813,
+          "n": 3
+        },
+        "duration_accuracy": {
+          "mean": 0.019861263234757193,
+          "sd": 0.004476419680881441,
+          "n": 3
+        },
+        "universality_std": {
+          "mean": -0.00697794570467825,
+          "sd": 0.004526252324632634,
+          "n": 3
+        }
+      },
+      "reference_minus_selected": {
+        "anticipatory_f1": {
+          "mean": -0.0034863330382833104,
+          "sd": 0.0005929870927379942,
+          "n": 3
+        },
+        "universality_std": {
+          "mean": -0.00012656972586084594,
+          "sd": 0.002961472688846515,
+          "n": 3
+        }
+      },
+      "reference_verdict": "reference worse",
+      "reference_rule": "The lambda_dur = 0 switch-only reference is never selected or used for later training. It counts as clearly better (or worse) than the selected weight only if the mean of the paired per-seed switch-F1 differences (reference minus selected) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about the duration task as a whole requires the same verdict on both backbones.",
+      "vs_duration_only": {
+        "source": "results/loss_weight_ablation_v3_duration_only/xlmr/selected_test.json",
+        "selected_minus_duration_only": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "duration_accuracy": {
+            "mean": 0.01241328952172327,
+            "sd": 0.004560056953923593,
+            "n": 3
+          },
+          "duration_balanced_accuracy": {
+            "mean": 0.03703520307320914,
+            "sd": 0.01063612080443881,
+            "n": 3
+          },
+          "verdict": "multitask better"
+        },
+        "control_minus_duration_only": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "duration_accuracy": {
+            "mean": -0.0074479737130339245,
+            "sd": 0.007474503359615648,
+            "n": 3
+          },
+          "duration_balanced_accuracy": {
+            "mean": 0.033133193165803876,
+            "sd": 0.02308303073783842,
+            "n": 3
+          },
+          "verdict": "tie"
+        },
+        "rule": "A multitask model counts as clearly better (or worse) at burst-length prediction than the duration-only reference (lambda_sw = 0, lambda_dur = 1) only if the mean of the paired per-seed test duration-accuracy differences (multitask minus duration-only) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about multitask learning as a whole requires the same verdict on both backbones. The duration-only reference was added after the main test results were seen; this rule was fixed before its own results."
+      }
+    },
+    "mbert": {
+      "selected_minus_control": {
+        "anticipatory_f1": {
+          "mean": 0.027933038041451048,
+          "sd": 0.0038076069437532455,
+          "n": 3
+        },
+        "duration_accuracy": {
+          "mean": 0.02186929536327124,
+          "sd": 0.008478659691653895,
+          "n": 3
+        },
+        "universality_std": {
+          "mean": -0.004434066675023998,
+          "sd": 0.003790789756847599,
+          "n": 3
+        }
+      },
+      "reference_minus_selected": {
+        "anticipatory_f1": {
+          "mean": -0.001969679950048412,
+          "sd": 0.0070488323875976255,
+          "n": 3
+        },
+        "universality_std": {
+          "mean": -0.002269360605611214,
+          "sd": 0.004215104715725652,
+          "n": 3
+        }
+      },
+      "reference_verdict": "tie",
+      "reference_rule": "The lambda_dur = 0 switch-only reference is never selected or used for later training. It counts as clearly better (or worse) than the selected weight only if the mean of the paired per-seed switch-F1 differences (reference minus selected) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about the duration task as a whole requires the same verdict on both backbones.",
+      "vs_duration_only": {
+        "source": "results/loss_weight_ablation_v3_duration_only/mbert/selected_test.json",
+        "selected_minus_duration_only": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "duration_accuracy": {
+            "mean": -0.002628696604600226,
+            "sd": 0.004770488880697145,
+            "n": 3
+          },
+          "duration_balanced_accuracy": {
+            "mean": 0.02322596843904501,
+            "sd": 0.018472431414811794,
+            "n": 3
+          },
+          "verdict": "tie"
+        },
+        "control_minus_duration_only": {
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "duration_accuracy": {
+            "mean": -0.024497991967871464,
+            "sd": 0.0037325674827694993,
+            "n": 3
+          },
+          "duration_balanced_accuracy": {
+            "mean": 0.01484647347271432,
+            "sd": 0.013823448344419438,
+            "n": 3
+          },
+          "verdict": "multitask worse"
+        },
+        "rule": "A multitask model counts as clearly better (or worse) at burst-length prediction than the duration-only reference (lambda_sw = 0, lambda_dur = 1) only if the mean of the paired per-seed test duration-accuracy differences (multitask minus duration-only) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about multitask learning as a whole requires the same verdict on both backbones. The duration-only reference was added after the main test results were seen; this rule was fixed before its own results."
+      }
+    }
+  },
+  "answers": {
+    "universality": {
+      "question": "Which model paradigm achieved the lowest variance across language pairs?",
+      "metric": "universality_std = population standard deviation of per-pair anticipatory F1 (lower is more uniform)",
+      "lowest": {
+        "model": "naive current-token baseline",
+        "universality_std": {
+          "mean": 0.040505754422782515,
+          "sd": 0.0,
+          "n": 1
+        }
+      },
+      "tied_with_lowest": [],
+      "lowest_among_learned_models": {
+        "model": "mBERT, switch-only reference (λ_dur = 0)",
+        "universality_std": {
+          "mean": 0.06067646155579994,
+          "sd": 0.004559517316365733,
+          "n": 3
+        }
+      },
+      "tied_with_lowest_learned": [
+        "mBERT, multitask, selected on validation (λ_dur = 0.125)",
+        "XLM-R, switch-only reference (λ_dur = 0)",
+        "XLM-R, multitask, selected on validation (λ_dur = 0.125)"
+      ],
+      "tie_rule": "means differ by less than the larger seed sd",
+      "per_pair": {
+        "naive current-token baseline": {
+          "worst_pair_f1": 0.40225563909774437,
+          "best_pair_f1": 0.5684210526315789,
+          "mean_pair_f1": 0.4963176297377249,
+          "coefficient_of_variation": 0.08161256420447417
+        },
+        "XLM-R, multitask, selected on validation (λ_dur = 0.125)": {
+          "worst_pair_f1": 0.5657301717243107,
+          "best_pair_f1": 0.7666937271719299,
+          "mean_pair_f1": 0.652345640625757,
+          "coefficient_of_variation": 0.09676330953975479,
+          "pairs_above_naive": 14
+        },
+        "XLM-R, multitask, equal-weight control (λ_dur = 1)": {
+          "worst_pair_f1": 0.5218134740308704,
+          "best_pair_f1": 0.7405949228731167,
+          "mean_pair_f1": 0.6209128144149056,
+          "coefficient_of_variation": 0.11290001950034673,
+          "pairs_above_naive": 14
+        },
+        "XLM-R, switch-only reference (λ_dur = 0)": {
+          "worst_pair_f1": 0.5615541542997388,
+          "best_pair_f1": 0.7613781378471197,
+          "mean_pair_f1": 0.6492552529371484,
+          "coefficient_of_variation": 0.09702894684321843,
+          "pairs_above_naive": 14
+        },
+        "mBERT, multitask, selected on validation (λ_dur = 0.125)": {
+          "worst_pair_f1": 0.5545829148853411,
+          "best_pair_f1": 0.7671308563240665,
+          "mean_pair_f1": 0.6494976052549097,
+          "coefficient_of_variation": 0.09691463317513954,
+          "pairs_above_naive": 14
+        },
+        "mBERT, multitask, equal-weight control (λ_dur = 1)": {
+          "worst_pair_f1": 0.5338317217668047,
+          "best_pair_f1": 0.7491887371502055,
+          "mean_pair_f1": 0.6236039766840621,
+          "coefficient_of_variation": 0.10804916478358505,
+          "pairs_above_naive": 14
+        },
+        "mBERT, switch-only reference (λ_dur = 0)": {
+          "worst_pair_f1": 0.5637067844471221,
+          "best_pair_f1": 0.7661345353750685,
+          "mean_pair_f1": 0.6481224040422048,
+          "coefficient_of_variation": 0.09361883060572117,
+          "pairs_above_naive": 14
+        }
+      },
+      "ranking": [
+        {
+          "model": "naive current-token baseline",
+          "universality_std": {
+            "mean": 0.040505754422782515,
+            "sd": 0.0,
+            "n": 1
+          }
+        },
+        {
+          "model": "mBERT, switch-only reference (λ_dur = 0)",
+          "universality_std": {
+            "mean": 0.06067646155579994,
+            "sd": 0.004559517316365733,
+            "n": 3
+          }
+        },
+        {
+          "model": "mBERT, multitask, selected on validation (λ_dur = 0.125)",
+          "universality_std": {
+            "mean": 0.06294582216141116,
+            "sd": 0.0010881337201183727,
+            "n": 3
+          }
+        },
+        {
+          "model": "XLM-R, switch-only reference (λ_dur = 0)",
+          "universality_std": {
+            "mean": 0.0629965534249189,
+            "sd": 0.001006979679882974,
+            "n": 3
+          }
+        },
+        {
+          "model": "XLM-R, multitask, selected on validation (λ_dur = 0.125)",
+          "universality_std": {
+            "mean": 0.06312312315077975,
+            "sd": 0.002151485234965797,
+            "n": 3
+          }
+        },
+        {
+          "model": "mBERT, multitask, equal-weight control (λ_dur = 1)",
+          "universality_std": {
+            "mean": 0.06737988883643516,
+            "sd": 0.0027028362205645056,
+            "n": 3
+          }
+        },
+        {
+          "model": "XLM-R, multitask, equal-weight control (λ_dur = 1)",
+          "universality_std": {
+            "mean": 0.07010106885545801,
+            "sd": 0.0034446436658035805,
+            "n": 3
+          }
+        }
+      ],
+      "caution": "The naive baseline is the most uniform only because it is uniformly weak: every learned model beats it on the number of pairs given in per_pair.pairs_above_naive, and a low sigma is only meaningful alongside a high F1. Compare learned models with lowest_among_learned_models."
+    },
+    "burstiness": {
+      "question": "Did the multitask approach improve the model's understanding of switch burstiness?",
+      "naive_duration_accuracy": 0.6215950114867083,
+      "by_backbone": {
+        "xlmr": {
+          "selected_duration_weight": 0.125,
+          "duration_accuracy": {
+            "mean": 0.6550565899963491,
+            "sd": 0.0007292801882233952,
+            "n": 3
+          },
+          "duration_balanced_accuracy": {
+            "mean": 0.5758306914458476,
+            "sd": 0.012003418522020947,
+            "n": 3
+          },
+          "majority_class_accuracy": 0.5244249726177437,
+          "per_class_recall": {
+            "short": 0.8500417710944027,
+            "medium": 0.31951560316721006,
+            "long": 0.5579347000759302
+          },
+          "minus_naive_pp": 3.346157850964082,
+          "minus_majority_class_pp": 13.06316173786054,
+          "control_duration_accuracy": {
+            "mean": 0.6351953267615918,
+            "sd": 0.0038884089473732847,
+            "n": 3
+          },
+          "control_duration_balanced_accuracy": {
+            "mean": 0.5719286815384423,
+            "sd": 0.006851420579223408,
+            "n": 3
+          },
+          "selected_minus_control_duration_accuracy": {
+            "mean": 0.019861263234757193,
+            "sd": 0.004476419680881441,
+            "n": 3
+          },
+          "selected_minus_duration_only": {
+            "seeds": [
+              42,
+              43,
+              44
+            ],
+            "duration_accuracy": {
+              "mean": 0.01241328952172327,
+              "sd": 0.004560056953923593,
+              "n": 3
+            },
+            "duration_balanced_accuracy": {
+              "mean": 0.03703520307320914,
+              "sd": 0.01063612080443881,
+              "n": 3
+            },
+            "verdict": "multitask better"
+          },
+          "control_minus_duration_only": {
+            "seeds": [
+              42,
+              43,
+              44
+            ],
+            "duration_accuracy": {
+              "mean": -0.0074479737130339245,
+              "sd": 0.007474503359615648,
+              "n": 3
+            },
+            "duration_balanced_accuracy": {
+              "mean": 0.033133193165803876,
+              "sd": 0.02308303073783842,
+              "n": 3
+            },
+            "verdict": "tie"
+          }
+        },
+        "mbert": {
+          "selected_duration_weight": 0.125,
+          "duration_accuracy": {
+            "mean": 0.6495801387367652,
+            "sd": 0.004971620463145138,
+            "n": 3
+          },
+          "duration_balanced_accuracy": {
+            "mean": 0.5809016484905994,
+            "sd": 0.012637201723606844,
+            "n": 3
+          },
+          "majority_class_accuracy": 0.5244249726177437,
+          "per_class_recall": {
+            "short": 0.8182261208576999,
+            "medium": 0.3381462505822077,
+            "long": 0.5863325740318907
+          },
+          "minus_naive_pp": 2.7985127250056974,
+          "minus_majority_class_pp": 12.515516611902155,
+          "control_duration_accuracy": {
+            "mean": 0.627710843373494,
+            "sd": 0.00417936123293295,
+            "n": 3
+          },
+          "control_duration_balanced_accuracy": {
+            "mean": 0.5725221535242687,
+            "sd": 0.007789108592067645,
+            "n": 3
+          },
+          "selected_minus_control_duration_accuracy": {
+            "mean": 0.02186929536327124,
+            "sd": 0.008478659691653895,
+            "n": 3
+          },
+          "selected_minus_duration_only": {
+            "seeds": [
+              42,
+              43,
+              44
+            ],
+            "duration_accuracy": {
+              "mean": -0.002628696604600226,
+              "sd": 0.004770488880697145,
+              "n": 3
+            },
+            "duration_balanced_accuracy": {
+              "mean": 0.02322596843904501,
+              "sd": 0.018472431414811794,
+              "n": 3
+            },
+            "verdict": "tie"
+          },
+          "control_minus_duration_only": {
+            "seeds": [
+              42,
+              43,
+              44
+            ],
+            "duration_accuracy": {
+              "mean": -0.024497991967871464,
+              "sd": 0.0037325674827694993,
+              "n": 3
+            },
+            "duration_balanced_accuracy": {
+              "mean": 0.01484647347271432,
+              "sd": 0.013823448344419438,
+              "n": 3
+            },
+            "verdict": "multitask worse"
+          }
+        }
+      },
+      "multitask_vs_duration_only": {
+        "rule": "A multitask model counts as clearly better (or worse) at burst-length prediction than the duration-only reference (lambda_sw = 0, lambda_dur = 1) only if the mean of the paired per-seed test duration-accuracy differences (multitask minus duration-only) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about multitask learning as a whole requires the same verdict on both backbones. The duration-only reference was added after the main test results were seen; this rule was fixed before its own results.",
+        "verdict_by_backbone": {
+          "xlmr": "multitask better",
+          "mbert": "tie"
+        },
+        "claim_about_multitask_learning_as_a_whole": "none: the backbones disagree (pre-registered rule)"
+      }
+    },
+    "duration_loss_and_switch_prediction": {
+      "question": "Does adding the duration loss help switch prediction (switch-only reference vs selected multitask)?",
+      "verdict_by_backbone": {
+        "xlmr": "reference worse",
+        "mbert": "tie"
+      },
+      "claim_about_the_duration_task_as_a_whole": "none: the backbones disagree (pre-registered rule)"
+    },
+    "qualitative": {
+      "source": "results/qualitative_analysis_v3/summary.json",
+      "recall_by_switch_type": {
+        "xlmr": {
+          "inter-sentential": {
+            "mean": 0.9749354005167957,
+            "sd": 0.0024918994214452044,
+            "n": 3
+          },
+          "intra-sentential": {
+            "mean": 0.5345765345765345,
+            "sd": 0.006384266909121647,
+            "n": 3
+          },
+          "tag": {
+            "mean": 0.9293032786885247,
+            "sd": 0.0070985688834790455,
+            "n": 3
+          }
+        },
+        "mbert": {
+          "inter-sentential": {
+            "mean": 0.9731266149870801,
+            "sd": 0.01318589232265951,
+            "n": 3
+          },
+          "intra-sentential": {
+            "mean": 0.5136826783114993,
+            "sd": 0.010018321285339029,
+            "n": 3
+          },
+          "tag": {
+            "mean": 0.9288659793814432,
+            "sd": 0.02232619363681205,
+            "n": 3
+          }
+        }
+      },
+      "recall_by_switch_type_without_suspect": {
+        "xlmr": {
+          "inter-sentential": {
+            "mean": 0.977491961414791,
+            "sd": 0.0027846476005930227,
+            "n": 3
+          },
+          "intra-sentential": {
+            "mean": 0.6019337584859082,
+            "sd": 0.006875447425249265,
+            "n": 3
+          },
+          "tag": {
+            "mean": 0.9382978723404255,
+            "sd": 0.007370428968378212,
+            "n": 3
+          }
+        },
+        "mbert": {
+          "inter-sentential": {
+            "mean": 0.9766881028938906,
+            "sd": 0.012633628332396882,
+            "n": 3
+          },
+          "intra-sentential": {
+            "mean": 0.5892062187521403,
+            "sd": 0.013156738281787065,
+            "n": 3
+          },
+          "tag": {
+            "mean": 0.940756602426838,
+            "sd": 0.02261948876158576,
+            "n": 3
+          }
+        }
+      },
+      "macro_average": {
+        "xlmr": {
+          "inter_vs_intra": {
+            "recall": {
+              "mean": 0.7547559675466653,
+              "sd": 0.0027209329064232456,
+              "n": 3
+            },
+            "duration_accuracy": {
+              "mean": 0.6851363591189172,
+              "sd": 0.0028927085406062845,
+              "n": 3
+            }
+          },
+          "all_types": {
+            "recall": {
+              "mean": 0.8129384045939516,
+              "sd": 0.0012541186731410642,
+              "n": 3
+            },
+            "duration_accuracy": {
+              "mean": 0.754913310450863,
+              "sd": 0.01081708561979649,
+              "n": 3
+            }
+          }
+        },
+        "mbert": {
+          "inter_vs_intra": {
+            "recall": {
+              "mean": 0.7434046466492896,
+              "sd": 0.006285138556870227,
+              "n": 3
+            },
+            "duration_accuracy": {
+              "mean": 0.6793185741850309,
+              "sd": 0.003949778528964627,
+              "n": 3
+            }
+          },
+          "all_types": {
+            "recall": {
+              "mean": 0.8052250908933409,
+              "sd": 0.011330767914021149,
+              "n": 3
+            },
+            "duration_accuracy": {
+              "mean": 0.7421115809572599,
+              "sd": 0.011957413131008107,
+              "n": 3
+            }
+          }
+        }
+      },
+      "macro_average_without_suspect": {
+        "xlmr": {
+          "inter_vs_intra": {
+            "recall": {
+              "mean": 0.7897128599503497,
+              "sd": 0.002609791852702504,
+              "n": 3
+            },
+            "duration_accuracy": {
+              "mean": 0.6323742980914437,
+              "sd": 0.011414314043487837,
+              "n": 3
+            }
+          },
+          "all_types": {
+            "recall": {
+              "mean": 0.8392411974137083,
+              "sd": 0.00203872049438458,
+              "n": 3
+            },
+            "duration_accuracy": {
+              "mean": 0.7245379481366125,
+              "sd": 0.00555289198934751,
+              "n": 3
+            }
+          }
+        },
+        "mbert": {
+          "inter_vs_intra": {
+            "recall": {
+              "mean": 0.7829471608230154,
+              "sd": 0.007604225113063548,
+              "n": 3
+            },
+            "duration_accuracy": {
+              "mean": 0.630581313969818,
+              "sd": 0.013007479393504325,
+              "n": 3
+            }
+          },
+          "all_types": {
+            "recall": {
+              "mean": 0.8355503080242896,
+              "sd": 0.012407488925677439,
+              "n": 3
+            },
+            "duration_accuracy": {
+              "mean": 0.7137494270148537,
+              "sd": 0.006620595738350142,
+              "n": 3
+            }
+          }
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "stage": "Update 2 (Colab, FP32)",
+      "model": "XLM-R",
+      "duration_weight": 0.2,
+      "seeds": 1,
+      "duration_unit": "XLM-R sub-word",
+      "anticipatory_f1": {
+        "mean": 0.6317575209228682,
+        "sd": 0.0,
+        "n": 1
+      },
+      "duration_accuracy": {
+        "mean": 0.6249159004261045,
+        "sd": 0.0,
+        "n": 1
+      },
+      "universality_std": {
+        "mean": 0.07003558671601448,
+        "sd": 0.0,
+        "n": 1
+      },
+      "source": "results/loss_weight_ablation_colab_fp32/selected_test.json"
+    },
+    {
+      "stage": "Final",
+      "model": "XLM-R",
+      "duration_weight": 0.125,
+      "seeds": 3,
+      "duration_unit": "word",
+      "anticipatory_f1": {
+        "mean": 0.6391077508103487,
+        "sd": 0.0013175269169278647,
+        "n": 3
+      },
+      "duration_accuracy": {
+        "mean": 0.6550565899963491,
+        "sd": 0.0007292801882233952,
+        "n": 3
+      },
+      "universality_std": {
+        "mean": 0.06312312315077975,
+        "sd": 0.002151485234965797,
+        "n": 3
+      },
+      "source": "results/loss_weight_ablation_v3/xlmr/selected_test.json"
+    },
+    {
+      "stage": "Final",
+      "model": "mBERT",
+      "duration_weight": 0.125,
+      "seeds": 3,
+      "duration_unit": "word",
+      "anticipatory_f1": {
+        "mean": 0.6372145789811401,
+        "sd": 0.002696713279062883,
+        "n": 3
+      },
+      "duration_accuracy": {
+        "mean": 0.6495801387367652,
+        "sd": 0.004971620463145138,
+        "n": 3
+      },
+      "universality_std": {
+        "mean": 0.06294582216141116,
+        "sd": 0.0010881337201183727,
+        "n": 3
+      },
+      "source": "results/loss_weight_ablation_v3/mbert/selected_test.json"
+    }
+  ],
+  "sources": {
+    "naive": "results/naive_baseline_14pairs_neutral_v3.json",
+    "ablation": "results/loss_weight_ablation_v3/<backbone>/selected_test.json"
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "overall": {
+    "anticipatory_f1": 0.49425994259942596,
+    "precision": 0.464950342300646,
+    "recall": 0.5275134011596105,
+    "accuracy": 0.8817396306460697,
+    "support": 83443,
+    "positive_support": 9141,
+    "duration_accuracy": 0.6215950114867083,
+    "duration_support": 9141,
+    "switch_rate": 0.10954783504907542
+  },
+  "by_language_pair": {
+    "Arabic-English": {
+      "anticipatory_f1": 0.5120879120879122,
+      "precision": 0.44550669216061184,
+      "recall": 0.6020671834625323,
+      "accuracy": 0.9193460490463216,
+      "support": 5505,
+      "positive_support": 387,
+      "duration_accuracy": 0.5503875968992248,
+      "duration_support": 387,
+      "switch_rate": 0.07029972752043596
+    },
+    "Cantonese-English": {
+      "anticipatory_f1": 0.40225563909774437,
+      "precision": 0.34076433121019106,
+      "recall": 0.4908256880733945,
+      "accuracy": 0.8874933663541482,
+      "support": 5653,
+      "positive_support": 436,
+      "duration_accuracy": 0.6009174311926605,
+      "duration_support": 436,
+      "switch_rate": 0.07712718910313109
+    },
+    "Chinese-English": {
+      "anticipatory_f1": 0.5325779036827195,
+      "precision": 0.41964285714285715,
+      "recall": 0.7286821705426356,
+      "accuracy": 0.9161301253812267,
+      "support": 5902,
+      "positive_support": 387,
+      "duration_accuracy": 0.6718346253229974,
+      "duration_support": 387,
+      "switch_rate": 0.06557099288376822
+    },
+    "French-English": {
+      "anticipatory_f1": 0.4849673202614379,
+      "precision": 0.5232722143864598,
+      "recall": 0.4518879415347138,
+      "accuracy": 0.8716194200065168,
+      "support": 6138,
+      "positive_support": 821,
+      "duration_accuracy": 0.6053593179049939,
+      "duration_support": 821,
+      "switch_rate": 0.13375692407950474
+    },
+    "German-English": {
+      "anticipatory_f1": 0.4958448753462605,
+      "precision": 0.5136298421807748,
+      "recall": 0.47925033467202144,
+      "accuracy": 0.858448376433988,
+      "support": 5143,
+      "positive_support": 747,
+      "duration_accuracy": 0.6171352074966533,
+      "duration_support": 747,
+      "switch_rate": 0.1452459653898503
+    },
+    "Hindi-English": {
+      "anticipatory_f1": 0.44801223241590216,
+      "precision": 0.4493865030674847,
+      "recall": 0.44664634146341464,
+      "accuracy": 0.8817943680419122,
+      "support": 6108,
+      "positive_support": 656,
+      "duration_accuracy": 0.6737804878048781,
+      "duration_support": 656,
+      "switch_rate": 0.10740013097576949
+    },
+    "Italian-English": {
+      "anticipatory_f1": 0.5332562174667438,
+      "precision": 0.5820707070707071,
+      "recall": 0.4919957310565635,
+      "accuracy": 0.8563801388147357,
+      "support": 5619,
+      "positive_support": 937,
+      "duration_accuracy": 0.6104589114194237,
+      "duration_support": 937,
+      "switch_rate": 0.16675565047161417
+    },
+    "Japanese-English": {
+      "anticipatory_f1": 0.5384615384615383,
+      "precision": 0.42777777777777776,
+      "recall": 0.7264150943396226,
+      "accuracy": 0.9273527793065492,
+      "support": 7268,
+      "positive_support": 424,
+      "duration_accuracy": 0.7004716981132075,
+      "duration_support": 424,
+      "switch_rate": 0.058337919647771054
+    },
+    "Korean-English": {
+      "anticipatory_f1": 0.5684210526315789,
+      "precision": 0.48473967684021546,
+      "recall": 0.6870229007633588,
+      "accuracy": 0.9375571123971976,
+      "support": 6566,
+      "positive_support": 393,
+      "duration_accuracy": 0.6564885496183206,
+      "duration_support": 393,
+      "switch_rate": 0.05985379226317392
+    },
+    "Malay-English": {
+      "anticipatory_f1": 0.4572564612326044,
+      "precision": 0.478502080443828,
+      "recall": 0.43781725888324874,
+      "accuracy": 0.8427721251679785,
+      "support": 5209,
+      "positive_support": 788,
+      "duration_accuracy": 0.5786802030456852,
+      "duration_support": 788,
+      "switch_rate": 0.1512766365905164
+    },
+    "Philippines-English": {
+      "anticipatory_f1": 0.48329779673063256,
+      "precision": 0.4524284763805722,
+      "recall": 0.5186880244088482,
+      "accuracy": 0.7666506178783502,
+      "support": 6231,
+      "positive_support": 1311,
+      "duration_accuracy": 0.6437833714721587,
+      "duration_support": 1311,
+      "switch_rate": 0.2103996148290804
+    },
+    "Russian-English": {
+      "anticipatory_f1": 0.497420020639835,
+      "precision": 0.3990066225165563,
+      "recall": 0.6602739726027397,
+      "accuracy": 0.9129424383267787,
+      "support": 5594,
+      "positive_support": 365,
+      "duration_accuracy": 0.6109589041095891,
+      "duration_support": 365,
+      "switch_rate": 0.06524848051483732
+    },
+    "Spanish-English": {
+      "anticipatory_f1": 0.5027027027027028,
+      "precision": 0.5020242914979757,
+      "recall": 0.503382949932341,
+      "accuracy": 0.8703312191684285,
+      "support": 5676,
+      "positive_support": 739,
+      "duration_accuracy": 0.591339648173207,
+      "duration_support": 739,
+      "switch_rate": 0.13019732205778717
+    },
+    "Vietnamese-English": {
+      "anticipatory_f1": 0.4918851435705368,
+      "precision": 0.4624413145539906,
+      "recall": 0.5253333333333333,
+      "accuracy": 0.8808373590982287,
+      "support": 6831,
+      "positive_support": 750,
+      "duration_accuracy": 0.6133333333333333,
+      "duration_support": 750,
+      "switch_rate": 0.10979358805445762
+    }
+  },
+  "universality_std": 0.040505754422782515,
+  "threshold": 0.28,
+  "definition": "P(switch at t+1 | current token_id at t), trained on train only",
+  "run": {
+    "created_at": "2026-12-01T23:04:53.342345+00:00",
+    "tokenizer": "xlm-roberta-base",
+    "language_pairs": [
+      "Arabic-English",
+      "Cantonese-English",
+      "Chinese-English",
+      "French-English",
+      "German-English",
+      "Hindi-English",
+      "Italian-English",
+      "Japanese-English",
+      "Korean-English",
+      "Malay-English",
+      "Philippines-English",
+      "Russian-English",
+      "Spanish-English",
+      "Vietnamese-English"
+    ],
+    "weak_lid_labels": true,
+    "punctuation_mode": "neutral",
+    "preprocessing": {
+      "name": "v3",
+      "cantonese_segmenter": "pycantonese",
+      "japanese_segmenter": "unidic",
+      "vietnamese_segmenter": "pyvi",
+      "korean_attach_suffixes": true,
+      "model_input": "raw_text",
+      "hindi_devanagari_rows_only": true,
+      "drop_cross_split_duplicates": true
+    },
+    "segmenters": {
+      "jieba": "0.42.1",
+      "lingua-language-detector": "2.2.0",
+      "pycantonese": "5.0.0",
+      "fugashi": "1.5.2",
+      "unidic-lite": "1.0.8",
+      "pyvi": "0.1.1"
+    },
+    "seed": 42,
+    "rows_per_pair": {
+      "train": 500,
+      "validation": 150,
+      "test": 150
+    },
+    "utterances_per_row": 2,
+    "record_counts": {
+      "train": 12290,
+      "validation": 3731,
+      "test": 3729
+    }
+  }
+}

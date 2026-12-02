@@ -1,0 +1,185 @@
+{
+  "selected_weight": 1.0,
+  "summary": [
+    {
+      "duration_weight": 1.0,
+      "switch_weight": 0.0,
+      "validation_duration_accuracy": {
+        "mean": 0.638461806645051,
+        "sd": 0.0034520500071782184,
+        "n": 3
+      },
+      "best_epochs": [
+        5,
+        4,
+        2
+      ],
+      "note": "Switch head untrained: validation switch F1 is not meaningful and not reported."
+    }
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "within_one_sd_of_selected": [],
+  "clear_winner": null,
+  "rule": "Duration-only reference (lambda_sw = 0, lambda_dur = 1): a single configuration, so no weight is selected; each run keeps its best validation duration-accuracy epoch. The test split is not read.",
+  "candidates": [
+    {
+      "name": "duration_1p0",
+      "backbone": "xlmr",
+      "model_seed": 42,
+      "switch_weight": 0.0,
+      "duration_weight": 1.0,
+      "best_epoch": 5,
+      "threshold": 0.51,
+      "validation_f1": 0.2820837680727381,
+      "validation_duration_accuracy": 0.6374856186591361,
+      "validation_universality_std": 0.06036629725211705,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3_duration_only/xlmr/seed_42/duration_1p0.pt",
+      "train_minutes": 3.27,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "epoch_selected_by": "validation_duration_accuracy"
+    },
+    {
+      "name": "duration_1p0",
+      "backbone": "xlmr",
+      "model_seed": 43,
+      "switch_weight": 0.0,
+      "duration_weight": 1.0,
+      "best_epoch": 4,
+      "threshold": 0.64,
+      "validation_f1": 0.21053435114503816,
+      "validation_duration_accuracy": 0.6422968308754314,
+      "validation_universality_std": 0.05620314924964408,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3_duration_only/xlmr/seed_43/duration_1p0.pt",
+      "train_minutes": 3.32,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "epoch_selected_by": "validation_duration_accuracy"
+    },
+    {
+      "name": "duration_1p0",
+      "backbone": "xlmr",
+      "model_seed": 44,
+      "switch_weight": 0.0,
+      "duration_weight": 1.0,
+      "best_epoch": 2,
+      "threshold": 0.57,
+      "validation_f1": 0.21741960183767228,
+      "validation_duration_accuracy": 0.6356029704005857,
+      "validation_universality_std": 0.08721622935301046,
+      "checkpoint": "checkpoints/loss_weight_ablation_v3_duration_only/xlmr/seed_44/duration_1p0.pt",
+      "train_minutes": 3.35,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "epoch_selected_by": "validation_duration_accuracy"
+    }
+  ],
+  "metadata": {
+    "runner": "examples/loss_weight_ablation.py",
+    "backbone": "xlmr",
+    "model": "xlm-roberta-base",
+    "tokenizer": "xlm-roberta-base",
+    "precision": "bf16",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "python": "3.13.13",
+    "pytorch": "2.14.1+cu130",
+    "transformers": "4.57.6",
+    "cuda": "13.0",
+    "code_commit": "a5d3a4168c12b87cba6848f35472a9f7ef27044d",
+    "git_dirty": true,
+    "runner_sha256": "c53ce9681bd47aba213a015d4d2533517801fd5704f77b2044655901b85b120f",
+    "source_sha256": {
+      "src/train.py": "bf6217eaa7839bb8c1216d5190cd3df5cd502fe2f565d9028f1aec3172c3b864",
+      "src/multitask_model.py": "219c8fbdf8538c91eb54d73dd6532a78913162b041c75abcb53481a90e7de0aa",
+      "src/streaming_dataloader.py": "27404b3b29259de496102a9d9ffa2950570817195eed2d5af0666d66fe6d7c69",
+      "src/switchlingua_labels.py": "c94ee3a7a9f52b60f894062a1ab17f6b796bdffab6b8a0c48e3c211e3a536fc5"
+    },
+    "dataset_sha256": {
+      "train": "51f50db2ebd48fae5fc30a0f7212fb7118c5255e317a2ef1bbe66318999991a4",
+      "validation": "0b89560665339b1b1b949e75ded89e09394d74424c181697b4d822ce8e9ca073"
+    },
+    "duration_unit": "word",
+    "preprocessing": {
+      "name": "v3",
+      "cantonese_segmenter": "pycantonese",
+      "japanese_segmenter": "unidic",
+      "vietnamese_segmenter": "pyvi",
+      "korean_attach_suffixes": true,
+      "model_input": "raw_text",
+      "hindi_devanagari_rows_only": true,
+      "drop_cross_split_duplicates": true
+    },
+    "segmenters": {
+      "jieba": "0.42.1",
+      "lingua-language-detector": "2.2.0",
+      "pycantonese": "5.0.0",
+      "fugashi": "1.5.2",
+      "unidic-lite": "1.0.8",
+      "pyvi": "0.1.1"
+    },
+    "max_duration_drop_pp": 1.0,
+    "smoke": false,
+    "selection_rule": "Duration-only reference (lambda_sw = 0, lambda_dur = 1): no weight is selected; each run keeps its best validation duration-accuracy epoch. The test split is not read before the single test evaluation.",
+    "reference_rule": "The lambda_dur = 0 switch-only reference is never selected or used for later training. It counts as clearly better (or worse) than the selected weight only if the mean of the paired per-seed switch-F1 differences (reference minus selected) is larger in magnitude than their sd; otherwise it is a tie within seed noise. A claim about the duration task as a whole requires the same verdict on both backbones.",
+    "punctuation_mode": "neutral",
+    "language_pairs": [
+      "Arabic-English",
+      "Cantonese-English",
+      "Chinese-English",
+      "French-English",
+      "German-English",
+      "Hindi-English",
+      "Italian-English",
+      "Japanese-English",
+      "Korean-English",
+      "Malay-English",
+      "Philippines-English",
+      "Russian-English",
+      "Spanish-English",
+      "Vietnamese-English"
+    ],
+    "rows_per_pair": {
+      "train": 500,
+      "validation": 150,
+      "test": 150
+    },
+    "utterances_per_row": 2,
+    "data_seed": 42,
+    "epochs": 8,
+    "learning_rate": 5e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "gradient_clip": 1.0,
+    "dropout": 0.1,
+    "batch_size": 32,
+    "max_length": 128,
+    "switch_weight": 0.0,
+    "epoch_selection": "validation_duration_accuracy",
+    "record_counts": {
+      "train": 12290,
+      "validation": 3731
+    },
+    "lid_vocab": {
+      "ar": 0,
+      "de": 1,
+      "en": 2,
+      "es": 3,
+      "fr": 4,
+      "hi": 5,
+      "it": 6,
+      "ja": 7,
+      "ko": 8,
+      "ms": 9,
+      "neutral": 10,
+      "ru": 11,
+      "tl": 12,
+      "vi": 13,
+      "yue": 14,
+      "zh": 15
+    }
+  },
+  "selection_uses_test": false,
+  "created_at": "2026-12-02T00:38:23.832237+00:00"
+}

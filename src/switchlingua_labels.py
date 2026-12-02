@@ -1,7 +1,10 @@
 """Create word LIDs, align them to sub-words, and build predictive labels."""
 
+import bisect
 import unicodedata
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+import warnings
+from dataclasses import asdict, dataclass
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple, Union
 
 
 IGNORE_INDEX = -100
@@ -75,6 +78,90 @@ _SCRIPT_CODES = {
     "KATAKANA": {"ja"},
     "HANGUL": {"ko"},
 }
+
+# Languages that need a language-specific word segmentation rule.
+_SEGMENTED_LANGUAGES = ("Chinese", "Cantonese", "Japanese", "Korean", "Vietnamese")
+SPLIT_ORDER = ("train", "validation", "test")
+
+
+# --- Preprocessing presets ---------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Preprocessing:
+    """Segmentation, model-input and sampling choices that define the records."""
+
+    name: str
+    cantonese_segmenter: str
+    japanese_segmenter: str
+    vietnamese_segmenter: str
+    korean_attach_suffixes: bool
+    model_input: str
+    hindi_devanagari_rows_only: bool
+    drop_cross_split_duplicates: bool
+
+    def as_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+PREPROCESSING = {
+    "v2": Preprocessing(
+        name="v2",
+        cantonese_segmenter="jieba",
+        japanese_segmenter="character",
+        vietnamese_segmenter="syllable",
+        korean_attach_suffixes=False,
+        model_input="pre_split_words",
+        hindi_devanagari_rows_only=False,
+        drop_cross_split_duplicates=False,
+    ),
+    "v3": Preprocessing(
+        name="v3",
+        cantonese_segmenter="pycantonese",
+        japanese_segmenter="unidic",
+        vietnamese_segmenter="pyvi",
+        korean_attach_suffixes=True,
+        model_input="raw_text",
+        hindi_devanagari_rows_only=True,
+        drop_cross_split_duplicates=True,
+    ),
+}
+DEFAULT_PREPROCESSING = "v3"
+
+
+def get_preprocessing(preprocessing: Union[str, Preprocessing, None] = None) -> Preprocessing:
+    if preprocessing is None:
+        preprocessing = DEFAULT_PREPROCESSING
+    if isinstance(preprocessing, Preprocessing):
+        return preprocessing
+    try:
+        return PREPROCESSING[preprocessing]
+    except KeyError as exc:
+        raise ValueError(
+            f"unknown preprocessing {preprocessing!r}; expected one of {sorted(PREPROCESSING)}"
+        ) from exc
+
+
+def segmenter_versions(preprocessing: Union[str, Preprocessing, None] = None) -> Dict[str, str]:
+    """Installed versions of the packages that define the labels."""
+
+    from importlib.metadata import PackageNotFoundError, version
+
+    config = get_preprocessing(preprocessing)
+    packages = ["jieba", "lingua-language-detector"]
+    if config.cantonese_segmenter == "pycantonese":
+        packages.append("pycantonese")
+    if config.japanese_segmenter == "unidic":
+        packages += ["fugashi", "unidic-lite"]
+    if config.vietnamese_segmenter == "pyvi":
+        packages.append("pyvi")
+    versions = {}
+    for package in packages:
+        try:
+            versions[package] = version(package)
+        except PackageNotFoundError:
+            versions[package] = "not installed"
+    return versions
 
 
 def _duration_class(burst_length: int) -> int:
@@ -234,11 +321,82 @@ def encode_and_label(
         max_length=max_length,
         truncation=max_length is not None,
     )
-    word_ids = _get_word_ids(encoding)
+    return _attach_labels(dict(encoding), _get_word_ids(encoding), word_language_ids)
 
+
+def encode_text_and_label(
+    tokenizer: Any,
+    text: str,
+    word_spans: Sequence[Tuple[int, int]],
+    word_language_ids: Sequence[str],
+    *,
+    padding: Any = False,
+    max_length: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Tokenize the original text and label each sub-word through the word it overlaps.
+
+    A sub-word covering several words takes the first lexical one;
+    ``subwords_spanning_languages`` counts sub-words that overlap two languages.
+    """
+
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("text must be a non-empty string")
+    if len(word_spans) != len(word_language_ids) or not word_spans:
+        raise ValueError("word_spans and word_language_ids must be non-empty and have the same length")
+    if not callable(tokenizer):
+        raise TypeError("tokenizer must be callable")
+
+    encoding = tokenizer(
+        text,
+        return_offsets_mapping=True,
+        return_attention_mask=True,
+        padding=padding,
+        max_length=max_length,
+        truncation=max_length is not None,
+    )
+    fields = dict(encoding)
+    offsets = fields.pop("offset_mapping")
+    word_ids, spanning = _word_ids_from_offsets(offsets, word_spans, word_language_ids)
+    result = _attach_labels(fields, word_ids, word_language_ids)
+    result["subwords_spanning_languages"] = spanning
+    return result
+
+
+def _word_ids_from_offsets(
+    offsets: Sequence[Tuple[int, int]],
+    word_spans: Sequence[Tuple[int, int]],
+    word_language_ids: Sequence[str],
+) -> Tuple[List[Optional[int]], int]:
+    starts = [start for start, _ in word_spans]
+    word_ids: List[Optional[int]] = []
+    spanning = 0
+    for start, end in offsets:
+        if start == end:  # special tokens and padding
+            word_ids.append(None)
+            continue
+        index = max(bisect.bisect_right(starts, start) - 1, 0)
+        overlapping = []
+        while index < len(word_spans) and word_spans[index][0] < end:
+            if word_spans[index][1] > start:
+                overlapping.append(index)
+            index += 1
+        lexical = [index for index in overlapping if word_language_ids[index] != NEUTRAL_LID]
+        if len({word_language_ids[index] for index in lexical}) > 1:
+            spanning += 1
+        chosen = lexical or overlapping
+        word_ids.append(chosen[0] if chosen else None)
+    return word_ids, spanning
+
+
+def _attach_labels(
+    fields: Dict[str, Any],
+    word_ids: Sequence[Optional[int]],
+    word_language_ids: Sequence[str],
+) -> Dict[str, Any]:
+    word_ids = list(word_ids)
     try:
-        input_ids = list(encoding["input_ids"])
-        attention_mask = list(encoding["attention_mask"])
+        input_ids = list(fields["input_ids"])
+        attention_mask = list(fields["attention_mask"])
     except (KeyError, TypeError) as exc:
         raise TypeError("tokenizer output must contain input_ids and attention_mask") from exc
 
@@ -251,7 +409,7 @@ def encode_and_label(
     for position, (word_id, mask_value) in enumerate(zip(word_ids, attention_mask)):
         is_valid = word_id is not None and bool(mask_value)
         if is_valid:
-            if not isinstance(word_id, int) or word_id < 0 or word_id >= len(words):
+            if not isinstance(word_id, int) or word_id < 0 or word_id >= len(word_language_ids):
                 raise ValueError("tokenizer returned an out-of-range word ID")
             subword_language_ids.append(word_language_ids[word_id])
             valid_positions.append(position)
@@ -272,7 +430,7 @@ def encode_and_label(
         switch_labels[position] = valid_switch_labels[index]
         duration_labels[position] = valid_duration_labels[index]
 
-    result = dict(encoding)
+    result = dict(fields)
     result.update(
         {
             "word_ids": word_ids,
@@ -368,26 +526,94 @@ def apply_punctuation_policy(
     return [word for word, _ in kept], [language_id for _, language_id in kept]
 
 
-def tokenize_mixed_text(text: str, language: Optional[str] = None) -> List[str]:
-    """Pre-tokenize mixed text using language-aware word boundaries.
+_CJK_RUN_SCRIPTS = ("HAN", "HIRAGANA", "KATAKANA")
+_KOREAN_SUFFIX = "KOREAN_SUFFIX"
+_SEGMENTERS: Dict[str, Any] = {}
 
-    Chinese and Cantonese Han spans use ``jieba`` word segmentation. Other
-    languages use whitespace, punctuation, and script boundaries. The result
-    is passed to the shared XLM-R tokenizer as ``is_split_into_words=True``.
+
+def _quiet_import(module: str) -> Any:
+    """Import a module without its SyntaxWarnings."""
+
+    import importlib
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        return importlib.import_module(module)
+
+
+def _segment_han_span(segmenter: str, span: str) -> List[str]:
+    if segmenter == "jieba":
+        try:
+            import jieba
+        except ImportError as exc:
+            raise ImportError("install jieba to segment Chinese and Cantonese text") from exc
+        return [piece for piece in jieba.lcut(span, cut_all=False) if piece.strip()]
+    if segmenter == "pycantonese":
+        try:
+            pycantonese = _quiet_import("pycantonese")
+        except ImportError as exc:
+            raise ImportError("install pycantonese to segment Cantonese text") from exc
+        return list(pycantonese.segment(span))
+    if segmenter == "unidic":
+        tagger = _SEGMENTERS.get("unidic")
+        if tagger is None:
+            try:
+                import fugashi
+            except ImportError as exc:
+                raise ImportError("install fugashi and unidic-lite to segment Japanese text") from exc
+            tagger = _SEGMENTERS["unidic"] = fugashi.Tagger()
+        return [word.surface for word in tagger(span)]
+    if segmenter == "character":
+        return list(span)
+    return [span]
+
+
+def _han_segmenter(language: Optional[str], config: Preprocessing) -> Optional[str]:
+    if language == "Chinese":
+        return "jieba"
+    if language == "Cantonese":
+        return config.cantonese_segmenter
+    if language == "Japanese":
+        return config.japanese_segmenter
+    return None
+
+
+def segment_text(
+    text: str,
+    language: Optional[str] = None,
+    *,
+    preprocessing: Union[str, Preprocessing, None] = None,
+) -> List[Tuple[str, int, int]]:
+    """Split mixed text into ``(word, start, end)`` with language-specific word rules.
+
+    Vietnamese syllables are joined later, in :class:`PairRestrictedWordLID`,
+    because the joins depend on the language labels.
     """
 
+    config = get_preprocessing(preprocessing)
     if not isinstance(text, str) or not text.strip():
         raise ValueError("text must be a non-empty string")
-    tokens: List[str] = []
+
+    words: List[List[Any]] = []
     current: List[str] = []
+    current_start = 0
     current_script: Optional[str] = None
+    han_segmenter = _han_segmenter(language, config)
+    japanese_runs = language == "Japanese" and config.japanese_segmenter == "unidic"
+    attach_korean = config.korean_attach_suffixes and language == "Korean"
 
     def flush() -> None:
         nonlocal current, current_script
         if current:
-            tokens.append("".join(current))
+            word = "".join(current)
+            words.append([word, current_start, current_start + len(word)])
         current = []
         current_script = None
+
+    def in_cjk_run(char: str) -> bool:
+        if japanese_runs:
+            return _char_script(char) in _CJK_RUN_SCRIPTS or char == "々"  # 々 repeats a kanji
+        return _char_script(char) == "HAN"
 
     index = 0
     while index < len(text):
@@ -403,9 +629,11 @@ def tokenize_mixed_text(text: str, language: Optional[str] = None) -> List[str]:
             # decomposed Latin accents do not become artificial tokens.
             if current:
                 current.append(char)
-            elif tokens and not is_punctuation_or_symbol_token(tokens[-1]):
-                tokens[-1] += char
+            elif words and not is_punctuation_or_symbol_token(words[-1][0]):
+                words[-1][0] += char
+                words[-1][2] = index + 1
             else:
+                current_start = index
                 current.append(char)
                 current_script = script
             index += 1
@@ -421,32 +649,32 @@ def tokenize_mixed_text(text: str, language: Optional[str] = None) -> List[str]:
                 index += 1
                 continue
             flush()
-            tokens.append(char)
+            words.append([char, index, index + 1])
             index += 1
             continue
-        if script == "HAN":
+        if script == "HAN" or (japanese_runs and script in _CJK_RUN_SCRIPTS):
             flush()
             end = index + 1
-            while end < len(text) and _char_script(text[end]) == "HAN":
+            while end < len(text) and in_cjk_run(text[end]):
                 end += 1
-            han_span = text[index:end]
-            if language in {"Chinese", "Cantonese"}:
-                try:
-                    import jieba
-                except ImportError as exc:
-                    raise ImportError(
-                        "install jieba to segment Chinese and Cantonese text"
-                    ) from exc
-                tokens.extend(piece for piece in jieba.lcut(han_span, cut_all=False) if piece.strip())
-            elif language == "Japanese":
-                tokens.extend(han_span)
-            else:
-                tokens.append(han_span)
+            span = text[index:end]
+            pieces = _segment_han_span(han_segmenter, span) if han_segmenter else [span]
+            if "".join(pieces) != span:  # keep spans exact
+                pieces = list(span)
+            position = index
+            for piece in pieces:
+                words.append([piece, position, position + len(piece)])
+                position += len(piece)
             index = end
             continue
         if language == "Japanese" and script in {"HIRAGANA", "KATAKANA"}:
             flush()
-            tokens.append(char)
+            words.append([char, index, index + 1])
+            index += 1
+            continue
+        if attach_korean and script == "HANGUL" and current_script in ("LATIN", "DIGIT", _KOREAN_SUFFIX):
+            current.append(char)
+            current_script = _KOREAN_SUFFIX
             index += 1
             continue
         compatible = (
@@ -456,19 +684,67 @@ def tokenize_mixed_text(text: str, language: Optional[str] = None) -> List[str]:
         )
         if not compatible:
             flush()
+        if not current:
+            current_start = index
         current.append(char)
         if current_script is None:
             current_script = script
         index += 1
     flush()
-    return tokens
+    return [(word, start, end) for word, start, end in words]
+
+
+def tokenize_mixed_text(
+    text: str,
+    language: Optional[str] = None,
+    *,
+    preprocessing: Union[str, Preprocessing, None] = None,
+) -> List[str]:
+    """Words of :func:`segment_text` without their spans."""
+
+    return [word for word, _, _ in segment_text(text, language, preprocessing=preprocessing)]
+
+
+def _vietnamese_word_spans(text: str) -> List[Tuple[int, int]]:
+    """Character spans of the multi-syllable words found by pyvi."""
+
+    tokenizer = _SEGMENTERS.get("pyvi")
+    if tokenizer is None:
+        try:
+            tokenizer = _SEGMENTERS["pyvi"] = _quiet_import("pyvi.ViTokenizer")
+        except ImportError as exc:
+            raise ImportError("install pyvi to segment Vietnamese text") from exc
+    spans: List[Tuple[int, int]] = []
+    position = 0
+    for token in tokenizer.tokenize(text).split():
+        syllables = token.split("_")
+        if len(syllables) < 2 or not all(syllables):
+            found = text.find(token, position)
+            if found >= 0:
+                position = found + len(token)
+            continue
+        first = text.find(syllables[0], position)
+        if first < 0:
+            continue
+        cursor, aligned = first, True
+        for syllable in syllables:
+            found = text.find(syllable, cursor)
+            if found < 0 or text[cursor:found].strip():  # only whitespace may separate syllables
+                aligned = False
+                break
+            cursor = found + len(syllable)
+        if aligned:
+            spans.append((first, cursor))
+            position = cursor
+    return spans
 
 
 class PairRestrictedWordLID:
     """Create explicit weak word LIDs from the row's two known languages."""
 
-    def __init__(self) -> None:
+    def __init__(self, preprocessing: Union[str, Preprocessing, None] = None) -> None:
         self._detectors: Dict[Tuple[str, str], Any] = {}
+        self.preprocessing = get_preprocessing(preprocessing)
 
     def _detector(self, codes: Tuple[str, str]) -> Any:
         key = tuple(sorted(codes))
@@ -499,38 +775,92 @@ class PairRestrictedWordLID:
                 return latin_candidates[0]
         return None
 
-    def annotate(self, text: str, first_language: str, second_language: str) -> Tuple[List[str], List[str]]:
+    def _word_label(self, token: str, candidates: Tuple[str, str]) -> Optional[str]:
+        if (
+            self.preprocessing.korean_attach_suffixes
+            and "ko" in candidates
+            and _char_script(token[0]) == "LATIN"
+            and any(_char_script(char) == "HANGUL" for char in token)
+        ):
+            # label by the Latin word, not its particle
+            token = token[: next(i for i, char in enumerate(token) if _char_script(char) == "HANGUL")]
+        label = self._script_label(token, candidates)
+        if label is None and any(char.isalpha() for char in token):
+            detected = self._detector(candidates).detect_language_of(token)
+            if detected is not None:
+                label = next(
+                    (code for code in candidates if _CODE_TO_LINGUA_NAME[code] == detected.name),
+                    None,
+                )
+        return label
+
+    def _join_vietnamese_words(
+        self,
+        text: str,
+        segments: List[Tuple[str, int, int]],
+        labels: List[Optional[str]],
+        candidates: Tuple[str, str],
+    ) -> Tuple[List[Tuple[str, int, int]], List[Optional[str]]]:
+        vietnamese = LANGUAGE_NAME_TO_CODE["Vietnamese"]
+        group_end = dict(_vietnamese_word_spans(text))
+        joined_segments: List[Tuple[str, int, int]] = []
+        joined_labels: List[Optional[str]] = []
+        index = 0
+        while index < len(segments):
+            _, start, _ = segments[index]
+            end = group_end.get(start)
+            if end is not None:
+                last = index
+                while last + 1 < len(segments) and segments[last + 1][2] <= end:
+                    last += 1
+                members = segments[index:last + 1]
+                if (
+                    last > index
+                    and members[-1][2] == end
+                    and not any(is_punctuation_or_symbol_token(word) for word, _, _ in members)
+                ):
+                    joined = text[start:end]
+                    # the detector misreads some short joins, e.g. "chia sẻ"
+                    if self._word_label(joined, candidates) == vietnamese or all(
+                        label == vietnamese for label in labels[index:last + 1]
+                    ):
+                        joined_segments.append((joined, start, end))
+                        joined_labels.append(vietnamese)
+                        index = last + 1
+                        continue
+            joined_segments.append(segments[index])
+            joined_labels.append(labels[index])
+            index += 1
+        return joined_segments, joined_labels
+
+    def annotate_spans(
+        self, text: str, first_language: str, second_language: str
+    ) -> Tuple[List[Tuple[str, int, int]], List[str]]:
+        """Words with character spans, and one weak LID per word."""
+
         try:
             candidates = (LANGUAGE_NAME_TO_CODE[first_language], LANGUAGE_NAME_TO_CODE[second_language])
         except KeyError as exc:
             raise ValueError(f"unsupported SwitchLingua language: {exc.args[0]!r}") from exc
         segmentation_language = next(
-            (
-                language
-                for language in (first_language, second_language)
-                if language in {"Chinese", "Cantonese", "Japanese"}
-            ),
+            (language for language in (first_language, second_language) if language in _SEGMENTED_LANGUAGES),
             None,
         )
-        words = tokenize_mixed_text(text, language=segmentation_language)
-        labels: List[Optional[str]] = []
-        for token in words:
-            label = self._script_label(token, candidates)
-            if label is None and any(char.isalpha() for char in token):
-                detected = self._detector(candidates).detect_language_of(token)
-                if detected is not None:
-                    label = next(
-                        (code for code in candidates if _CODE_TO_LINGUA_NAME[code] == detected.name),
-                        None,
-                    )
-            labels.append(label)
+        segments = segment_text(text, language=segmentation_language, preprocessing=self.preprocessing)
+        labels: List[Optional[str]] = [self._word_label(word, candidates) for word, _, _ in segments]
+        if segmentation_language == "Vietnamese" and self.preprocessing.vietnamese_segmenter == "pyvi":
+            segments, labels = self._join_vietnamese_words(text, segments, labels, candidates)
         for index, label in enumerate(labels):
             if label is not None:
                 continue
             previous = next((labels[j] for j in range(index - 1, -1, -1) if labels[j]), None)
             following = next((labels[j] for j in range(index + 1, len(labels)) if labels[j]), None)
             labels[index] = previous or following or candidates[0]
-        return words, [str(label) for label in labels]
+        return segments, [str(label) for label in labels]
+
+    def annotate(self, text: str, first_language: str, second_language: str) -> Tuple[List[str], List[str]]:
+        segments, labels = self.annotate_spans(text, first_language, second_language)
+        return [word for word, _, _ in segments], labels
 
 
 def load_fast_tokenizer(model_name: str = DEFAULT_TOKENIZER) -> Any:
@@ -542,6 +872,106 @@ def load_fast_tokenizer(model_name: str = DEFAULT_TOKENIZER) -> Any:
     return tokenizer
 
 
+def _utterance_key(text: str) -> str:
+    """Whitespace-normalised text, used to match duplicate utterances."""
+
+    return " ".join(text.split())
+
+
+def _has_devanagari(text: Any) -> bool:
+    return isinstance(text, str) and any(_char_script(char) == "DEVANAGARI" for char in text)
+
+
+def _first_utterance(utterances: Any) -> Any:
+    items = list(utterances) if utterances is not None else []
+    return items[0] if items else None
+
+
+def _sample_rows(
+    table: Any,
+    *,
+    language_pairs: Sequence[str],
+    max_rows_per_pair: Optional[int],
+    seed: int,
+    config: Preprocessing,
+) -> Any:
+    import pandas as pd
+
+    table = table[table["language_pair"].isin(language_pairs)]
+    if config.hindi_devanagari_rows_only:
+        romanized = (table["language_pair"] == "Hindi-English") & ~table["utterances"].map(
+            lambda utterances: _has_devanagari(_first_utterance(utterances))
+        )
+        table = table[~romanized]
+    if max_rows_per_pair is not None:
+        groups = []
+        for offset, pair in enumerate(language_pairs):
+            group = table[table["language_pair"] == pair]
+            groups.append(group.sample(n=min(max_rows_per_pair, len(group)), random_state=seed + offset))
+        table = pd.concat(groups, ignore_index=True)
+    return table
+
+
+def sampled_utterance_texts(
+    path: str,
+    *,
+    language_pairs: Sequence[str] = SELECTED_LANGUAGE_PAIRS,
+    max_rows_per_pair: Optional[int] = None,
+    max_utterances_per_row: Optional[int] = None,
+    seed: int = 42,
+    preprocessing: Union[str, Preprocessing, None] = None,
+) -> Set[str]:
+    """Normalised texts of the utterances that would be sampled."""
+
+    import pandas as pd
+
+    config = get_preprocessing(preprocessing)
+    table = _sample_rows(
+        pd.read_parquet(path),
+        language_pairs=language_pairs,
+        max_rows_per_pair=max_rows_per_pair,
+        seed=seed,
+        config=config,
+    )
+    texts: Set[str] = set()
+    for utterances in table["utterances"]:
+        items = list(utterances)
+        if max_utterances_per_row is not None:
+            items = items[:max_utterances_per_row]
+        texts.update(_utterance_key(text) for text in items if isinstance(text, str) and text.strip())
+    return texts
+
+
+def cross_split_exclusions(
+    split: str,
+    paths: Mapping[str, str],
+    *,
+    language_pairs: Sequence[str] = SELECTED_LANGUAGE_PAIRS,
+    rows_per_pair: Mapping[str, Optional[int]],
+    max_utterances_per_row: Optional[int] = None,
+    seed: int = 42,
+    preprocessing: Union[str, Preprocessing, None] = None,
+) -> Set[str]:
+    """Utterance texts sampled for the splits before ``split``; pass as ``exclude_texts``."""
+
+    config = get_preprocessing(preprocessing)
+    if split not in SPLIT_ORDER:
+        raise ValueError(f"split must be one of {SPLIT_ORDER}, got {split!r}")
+    texts: Set[str] = set()
+    if not config.drop_cross_split_duplicates:
+        return texts
+    for earlier in SPLIT_ORDER[: SPLIT_ORDER.index(split)]:
+        texts |= sampled_utterance_texts(
+            paths[earlier],
+            language_pairs=language_pairs,
+            max_rows_per_pair=rows_per_pair[earlier],
+            max_utterances_per_row=max_utterances_per_row,
+            seed=seed,
+            preprocessing=config,
+        )
+    return texts
+
+
 def records_from_parquet(
     path: str,
     tokenizer: Any,
@@ -551,31 +981,38 @@ def records_from_parquet(
     max_utterances_per_row: Optional[int] = None,
     seed: int = 42,
     punctuation_mode: str = "keep",
+    preprocessing: Union[str, Preprocessing, None] = None,
+    exclude_texts: Optional[Iterable[str]] = None,
 ) -> List[Dict[str, Any]]:
     """Convert a real split into records with a declared punctuation policy.
 
     The punctuation policy is applied before model tokenization and label
     generation so switch and duration targets are always aligned with the
     actual input.  Neutral punctuation is kept in the input but excluded from
-    linguistic switch and duration calculations.
+    linguistic switch and duration calculations.  Utterances whose normalised
+    text is in ``exclude_texts`` are skipped.
     """
 
     import pandas as pd
 
+    config = get_preprocessing(preprocessing)
+    if config.model_input == "raw_text" and punctuation_mode == "drop":
+        raise ValueError("punctuation_mode='drop' needs pre-split model input")
     table = pd.read_parquet(path)
     required = {"row_id", "first_language", "second_language", "utterances", "language_pair"}
     missing = sorted(required - set(table.columns))
     if missing:
         raise ValueError(f"parquet split is missing columns: {missing}")
-    table = table[table["language_pair"].isin(language_pairs)]
-    if max_rows_per_pair is not None:
-        groups = []
-        for offset, pair in enumerate(language_pairs):
-            group = table[table["language_pair"] == pair]
-            groups.append(group.sample(n=min(max_rows_per_pair, len(group)), random_state=seed + offset))
-        table = pd.concat(groups, ignore_index=True)
+    table = _sample_rows(
+        table,
+        language_pairs=language_pairs,
+        max_rows_per_pair=max_rows_per_pair,
+        seed=seed,
+        config=config,
+    )
+    excluded = set(exclude_texts or ())
 
-    lid = PairRestrictedWordLID()
+    lid = PairRestrictedWordLID(config)
     records: List[Dict[str, Any]] = []
     for row in table.itertuples(index=False):
         utterances = list(row.utterances)
@@ -584,9 +1021,12 @@ def records_from_parquet(
         for utterance_index, text in enumerate(utterances):
             if not isinstance(text, str) or not text.strip():
                 continue
-            original_words, original_word_lids = lid.annotate(
+            if excluded and _utterance_key(text) in excluded:
+                continue
+            segments, original_word_lids = lid.annotate_spans(
                 text, row.first_language, row.second_language
             )
+            original_words = [word for word, _, _ in segments]
             words, word_lids = apply_punctuation_policy(
                 original_words,
                 original_word_lids,
@@ -594,7 +1034,12 @@ def records_from_parquet(
             )
             if not words:
                 continue
-            record = encode_and_label(tokenizer, words, word_lids)
+            if config.model_input == "raw_text":
+                spans = [(start, end) for _, start, end in segments]
+                record = encode_text_and_label(tokenizer, text, spans, word_lids)
+                record["word_spans"] = [list(span) for span in spans]
+            else:
+                record = encode_and_label(tokenizer, words, word_lids)
             record.update(
                 {
                     "row_id": int(row.row_id),
@@ -605,6 +1050,7 @@ def records_from_parquet(
                     "language_pair": row.language_pair,
                     "lid_source": "automatic-weak-label",
                     "punctuation_mode": punctuation_mode,
+                    "preprocessing": config.name,
                     "removed_punctuation_count": len(original_words) - len(words),
                     "neutralized_punctuation_count": sum(
                         language_id == NEUTRAL_LID for language_id in word_lids
